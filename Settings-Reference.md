@@ -1,0 +1,68 @@
+☰ top-left. The panel is searchable and chip-filtered — type `theme`,
+`ports`, `bind`… or tap a category chip and everything else hides.
+Everything lives here; this is the catalogue.
+
+## Audio
+
+| Setting | What it does |
+| --- | --- |
+| **INPUTS** | tick the remote output ports to record into slooper; multiple sum |
+| **OUTPUTS** | per port: **L** / **R** / both (both = mono downmix to that port) |
+| **Apply Selection** | commits; remembered and auto-re-applied every launch and on graph rebuilds |
+| **MIDI INPUTS** (Windows) | pick MIDI devices; hot-plug aware |
+| **backend** | audio backend choice (Linux: JACK; Windows: WASAPI / native JACK where present); switching re-dispatches the live stream without losing the session |
+
+## Track & performance
+
+| Setting | Notes |
+| --- | --- |
+| **tracks** | visible track count 1–16; hidden tracks keep bindings/clips |
+| **latency (ms)** | each fresh take discards its first N ms (interface round-trip) |
+| **MONITORING → live input monitoring** | on: the selected track's chain shapes what you hear (takes still capture raw); off: silence pass-through, everything else keeps working |
+| **preview length (s)** | audition cap for rack clicks (default 5) |
+| **ASSET PREVIEW → enable** | auditioning on/off |
+
+## Grid
+
+The metronome **is** the project clock: bpm (20–300), beats/measure
+(1–16) and subdivision live in the transport bar; quantize subdivision,
+snap subdivision and auto-quantize live on the grid toolbar. Details in
+[Quick Start](Quick-Start) and
+[USAGE.md](https://github.com/actually-god/slooper/blob/main/docs/USAGE.md#quantize--trim).
+
+## Bindings
+
+- **MIDI bindings** — the full action table (per-track record / MREC /
+  clear / gate ×16, track select, play/stop all, export, metronome,
+  vol/gain/pan knobs with axis calibration). See
+  [Piano Roll & MIDI](Piano-Roll-and-MIDI).
+- **Keyboard** — every shortcut rebindable; `Reset to defaults`
+  restores the factory table.
+- **MPE support** — per-voice bend/aftertouch routing (off by default).
+
+## GUI
+
+- **GUI scale**, theme bits, and the same **dock all / float all /
+  reset window layout** trio the Windows menu carries.
+- Status-line verbosity for plugin loading / errors.
+
+## Projects
+
+- **projects folder** — browse or type the path (default
+  `~/.local/share/slooper-projects`).
+
+## Plugins
+
+- **Plugin folders** add/remove + **Rescan Plugins** (scan also runs on
+  every chain-window open). Defaults: `~/.vst`, `~/.vst3`, system dirs,
+  `$VST_PATH`; on Linux also yabridge-registered Wine prefixes.
+- **Effects folder / Rescan effects** — script effects live in
+  `<data>/effects`; rescan hot-reloads edits.
+
+## Crash & diagnostics
+
+- Windows: crash dumps land in the data dir and the report window
+  points at them; a **self-test** switch verifies the handler.
+- The MIDI monitor (bottom panel) and engine readout (top bar) are the
+  first stops for anything audio/MIDI related —
+  [Troubleshooting](Troubleshooting) has the full table.

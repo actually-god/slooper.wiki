@@ -1,0 +1,88 @@
+Two ways in: draw notes in the **piano roll**, or play them in through
+**MIDI** (with every action bindable and MPE supported).
+
+## The piano roll
+
+The grid toolbar's **♫ Piano roll** opens a full-window note editor.
+
+- **Open-what-you-selected:** with a MIDI clip (or a `.mid` asset in the
+  rack) selected, the roll opens **that** for editing — save overwrites
+  the asset in place and every clip using it updates live. With nothing
+  selected it starts a fresh pattern; **save** writes a new `roll.mid`
+  into your primary folder and places a clip at the playhead.
+- **Drawing:** click on the snap grid to place; drag a note body to
+  move; grab its **edges** to resize (same arm-on-press feel as clips);
+  marquee-select; `Ctrl/Shift`-click for groups; `Ctrl+A/C/V`, `Delete`.
+  Grid-toolbar **snap off** = notes land anywhere, sample-exact.
+- **Toolbar:** −bar/+bar pattern length, one-click **quantize** (onto
+  the current quantize subdivision), preview, clear, save. The status
+  shows `notes · bars · bpm` — the tempo **is** the metronome's: change
+  bpm up top and the roll follows.
+- **Preview** routes through a picked **track's synth + effects chain**
+  and fires the moment a note lands. Hold the mouse for as long as you
+  like — preview is an independent headless voice: it never starts the
+  transport, never touches the live track, and goes silent on release.
+  No stuck notes, ever.
+- **Scrolling:** wheel scrolls the keyboard, **Ctrl+wheel** zooms time,
+  **Alt+wheel** zooms rows (same as the two toolbar sliders). The roll
+  takes keyboard focus when clicked — main-window shortcuts (Space
+  included) stay quiet until focus leaves.
+
+MIDI clips show their notes right on the timeline; select one and the
+property row gives per-clip **gain**, **fades**, length, and **✂ split**
+(`S`) at the playhead.
+
+## MIDI input & the monitor
+
+slooper exposes an input port (**Linux:** `slooper:midi_in` on JACK —
+connect your hardware through your audio tool of choice;
+**Windows:** the MIDI device is picked in **☰ settings → MIDI INPUTS**,
+hot-plug aware). The bottom panel is a **live monitor** of every parsed
+event — check it first when a controller "isn't working".
+
+## Binding actions to your controller
+
+**Settings → MIDI bindings**: click an action's cell (it turns blue,
+*listening…*) and send a **Note On/Off, CC, or Program Change** — the
+first matching message binds. Velocity/CC value is ignored for trigger
+actions. `Esc` cancels, `Del` clears, **Reset to defaults** restores the
+factory keyboard.
+
+Bindable: per-track **record / MREC / clear / play-gate** (×16), track
+select 1–16 + next/prev, **play all / stop all**, **export**,
+**metronome**, and per-track **volume / gain / pan (knob)** — knobs read
+the raw 0–127 and support a three-step **axis calibration** wizard (lock
+min, lock max; reversed travel auto-inverts).
+
+Messages that are **not bound to anything** are exactly the ones
+[MREC](Recording#midi-takes--mrec) records — so your transport buttons
+never contaminate a take.
+
+## MPE (polyphonic expression)
+
+**Settings → MPE support** turns on MIDI Polyphonic Expression: pitch
+bend and **per-note aftertouch** from the input reach instruments on
+their own channel/voice — what LinnStrument / SEABOARD / KeyStep-37-in-MPE
+send per note group. MIDI takes record both lanes (14-bit bends,
+per-note pressure), playback replays them, and hosted plugins react per
+channel. Built-in script synths don't respond to bend/poly-AT (their ABI
+is v1). Off by default — plain single-channel setups are byte-identical
+to before.
+
+## Keyboard defaults
+
+Every key is rebindable in the same settings table; keys never fire
+while typing in a text box, and auto-repeat never re-triggers.
+
+| Key | Action |
+| --- | --- |
+| `Space` | play/stop everything (holds position) |
+| `R` / `C` / `E` / `M` | record / clear / export / metronome |
+| `1`–`4` | select track (5–16 bindable) |
+| `Ctrl+S` / `Ctrl+Shift+S` | save / save-as |
+| `Ctrl+A` `Ctrl+C` `Ctrl+V` `Ctrl+D` | select all / copy / paste / duplicate |
+| `Ctrl+M` | merge selected clips into one new asset |
+| `S` | split at playhead |
+| `Delete` | remove selected clips |
+| `Ctrl+K` | command palette |
+| `p` / `l` (on a strip) | preview-bounce / loop-record arming |

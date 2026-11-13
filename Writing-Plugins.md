@@ -1,0 +1,81 @@
+slooper's own bundled effects and synths are **plain Rust files** that
+the app compiles with `rustc` on first load and hot-rescans on demand.
+Your plugins use the *same* ABI, the same folder, the same toolchain —
+the 23-file suite in
+[`effects/`](https://github.com/actually-god/slooper/tree/main/effects)
+is the working reference library.
+
+You need **rustup/rustc installed** to author scripts (and to run them
+on a machine; without rustc, everything else still works).
+
+## Effect scripts
+
+1. Open your effects folder (Linux `~/.local/share/slooper/effects`,
+   Windows `%LOCALAPPDATA%\slooper\effects` — path shown in settings).
+2. Copy `template.rs` → `myfuzz.rs`. The folder also holds
+   `effect_api.rs`, the ABI contract your script `include!`s — it's
+   written there for you and kept current by the app.
+3. Implement the entry points and the description block:
+
+   ```rust
+   #[no_mangle] pub extern "C" fn myfuzz_create(sample_rate: f32) -> *mut c_void { … }
+   #[no_mangle] pub extern "C" fn myfuzz_process(inst: *mut c_void, input: f32) -> f32 { … }
+   #[no_mangle] pub extern "C" fn myfuzz_destroy(inst: *mut c_void) { … }
+   // description: name (required), up to 32 parameters, optional GUI hook
+   ```
+
+4. **Rescan effects** (chain window) — it appears in **+ effect**.
+   Compile errors show up in the chain window, verbatim.
+
+### The three ABI generations
+
+| ABI | Signature | Use it when |
+| --- | --- | --- |
+| **v1** | `process(in) -> out` on the summed mono sample | genuinely mono-safe processing (dynamics, static EQ…) |
+| **v2** | adds a `sc: f32` sidechain **key** per sample | anything that should react to another track (ducking, vocoder…) |
+| **v3** | adds `process_stereo(l, r) -> (l, r)` | time-based / modulated / spatial effects — nearly always what you want |
+
+The host **enforces** v3 honesty: your effect must ring on a one-sample
+tap test into the expected lane (ping-pong or per-side), and identical
+L/R input must produce bit-identical L/R output (no fake stereo, no
+downmix level shift). CI runs those pins on the bundled suite; the same
+rules are your test oracle — see
+[EFFECT-SUITE.md § The protocol](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md).
+
+### Hard rules for the realtime path
+
+- `process()` runs in the **realtime audio callback**: keep it
+  allocation-free and non-blocking — no locks, no I/O, no `sleep`.
+- Parameters arrive as `set_param` calls; read them, don't chase them.
+- Compiled `--edition 2021 --crate-type cdylib`; std only, no crates.
+- Presets are automatic: any user preset is a flat JSON
+  `{plugin}-{name}.json` in `user presets/`, labels exactly matching
+  your parameter labels, values in your native units.
+
+### Custom GUIs (optional)
+
+The description block can point at a scripted GUI entry — the bundled
+Parametric EQ (draggable log-axis curve + live spectrum) and Wave Shaper
+(nine-point curve editor) are v3 scripts **with** custom GUIs; read
+their files as examples.
+
+## Synth scripts
+
+Same pattern, `synths/synth_api.rs` instead
+(`~/.local/share/slooper/synths`): a description + note-on/off +
+per-sample rendering, with the host's preset/param machinery.
+`piano.rs` (a real multisample instrument), `sampler.rs` (with the key
+map), `drums.rs` and `pad.rs` ship in the folder as references.
+Your synth appears in every track's ♪ picker after a rescan (⟳).
+
+## Where to go deeper
+
+- the contract sources:
+  [`effect_api.rs`](https://github.com/actually-god/slooper/blob/main/src/effect_api.rs),
+  [`synth_api.rs`](https://github.com/actually-god/slooper/blob/main/src/synth_api.rs)
+- the suite protocol essay:
+  [docs/EFFECT-SUITE.md](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md)
+- synth hosting internals:
+  [docs/PLUGINS.md](https://github.com/actually-god/slooper/blob/main/docs/PLUGINS.md)
+- the ABI version + "never dlclosed" safety rules and more invariants:
+  [docs/AGENT-GUIDE.md](https://github.com/actually-god/slooper/blob/main/docs/AGENT-GUIDE.md)

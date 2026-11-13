@@ -1,0 +1,29 @@
+### slooper
+
+[Home](Home)
+
+#### Get going
+[Install](Install) ·
+[Quick Start](Quick-Start) ·
+[Interface Tour](Interface)
+
+#### Make music
+[Recording](Recording) ·
+[Tracks & Synths](Tracks-and-Synths) ·
+[Piano Roll & MIDI](Piano-Roll-and-MIDI) ·
+[Effects & Plugins](Effects-and-Plugins) ·
+[Mixer & Master Out](Mixer-and-Master-Out)
+
+#### Manage work
+[Projects & Export](Projects-and-Export) ·
+[Settings Reference](Settings-Reference) ·
+[Troubleshooting](Troubleshooting)
+
+#### Extend
+[Writing Plugins](Writing-Plugins) ·
+[Building from Source](Building-from-Source)
+
+#### Elsewhere
+[Releases](https://github.com/actually-god/slooper/releases) ·
+[USAGE.md](https://github.com/actually-god/slooper/blob/main/docs/USAGE.md) ·
+[Effect suite](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md)
