@@ -61,7 +61,8 @@ that change what your keys mean. What's on screen is what the audio does.
   effect scripts. No Wine, no bridge. A native JACK backend also exists
   for machines that run a JACK server.
 - Releases ship an `.exe` installer, `.deb`, `.rpm`, and a portable
-  tarball; Arch gets it from the AUR.
+  tarball; the AUR package is pending publication (the tarball covers
+  Arch until it lands).
 
 ## Documentation map
 

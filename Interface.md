@@ -78,7 +78,10 @@ screen edge or **floating**:
 - The rack and its browsers are honest: scan progress shows in place,
   plugins that failed to load are listed with the reason (and disabled
   in the picker), and any truncated name reveals the full path on
-  hover. Actions echo to the status line.
+  hover. Actions echo to the status line. The same honesty holds
+  beyond the rack: shortened names in chain rows, the +effect / +VST
+  browsers, the synth picker and the preset dropdowns reveal the full
+  name on hover.
 
 ## Zooming & scrolling
 

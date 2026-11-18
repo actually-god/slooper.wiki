@@ -36,6 +36,21 @@ export, bit-for-bit. Open it with the strip's **FX** chip.
   switch or a list — true for the 23 bundled effects and read straight
   from VST3/CLAP plugins.
 
+## The PARAMETERS window
+
+One row per parameter, for script effects and hosted plugins alike.
+
+- **Built for param-dense plugins**: the body scrolls, so a deep row
+  can never hide off-screen; a **filter** box narrows the list with a
+  live "N of M" match count; and the list is honest about what it
+  shows — "showing the first 400 of N" on huge plugins, an in-window
+  *no parameters* on empty ones.
+- **Right-click a parameter** for its automation menu — bind it to an
+  automation lane; hosted parameters do this exactly like stock effect
+  parameters. **Double-click** a value to type it in.
+- **Program** (VST2/VST3) and factory-preset rows share one aligned
+  picker layout across plugins and synths.
+
 ## The 23 bundled effects
 
 All shipped as ordinary scripts in the effects folder — editable, hot-

@@ -34,7 +34,11 @@ and kept updated automatically.
 
 ## Linux
 
-### Arch / CachyOS / Manjaro — AUR
+### Arch / CachyOS / Manjaro — AUR (pending publication)
+
+The AUR package is **not published yet**. Until it lands, use the
+tarball below — it installs identically on Arch (`pipewire-jack` is in
+the official repos). Once published:
 
 ```sh
 yay -S slooper        # or: paru -S slooper
