@@ -51,17 +51,35 @@ hear is what mixes.
 
 ## Sampler **key maps** — instant kits
 
-A plain sampler plays one sample. Click **map** on a sampler-bound
-track to spread **up to 8 samples across the keyboard**:
+A plain sampler plays one sample. The sampler window carries the
+**key map** in its body: spread **up to 8 samples across the full
+128-note range**, laid out as a real piano:
 
 - each **slot** = one rack asset + a **root note** (drag its block on
-  the mini-keyboard, or click a key in the editor),
+  the piano roll, or click a key),
+- **velocity layers**: a slot can stack layers recorded at different
+  dynamics — a layer's `v` means "this sample was captured at that
+  dynamic", and harder hits push past unity (up to ×4),
 - **chromatic** mode: the selected slot's sample spans the whole
   keyboard, pitched to the note,
 - **split** mode: each slot owns keys up to the next slot's root — drop
   kick/snare/hats onto three slots and you have a working kit,
-- every map edit previews immediately (the map *is* the audition) and
-  saves with the project.
+- click any key on the piano strip to **audition** it through the
+  track's sampler,
+- every map edit previews immediately (the map *is* the audition),
+  saves with the project, and lives on a **preset bar**: named
+  maps with save / load / delete / defaults.
+
+## Drum kits & track templates
+
+- The **drum machine** page carries a **kit bar**: the whole 16-pad
+  setup saves as a named kit (save / load / delete / **stock kit**).
+  A fresh install boots the shipped **808-Kit** — sixteen pads mapped
+  to the bundled TR-808 pack. Any pad's **wav** button (or a file
+  dragged from your file manager) assigns your own sample to that pad.
+- **Track templates** capture one track's whole rig — synth, FX chain,
+  mixer levels, color — as a named preset (**mixer strip right-click →
+  Track templates…**). Apply one to any track and it adopts everything.
 
 ## Track signal flow
 

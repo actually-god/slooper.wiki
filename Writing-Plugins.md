@@ -34,6 +34,13 @@ on a machine; without rustc, everything else still works).
 | **v1** | `process(in) -> out` on the summed mono sample | genuinely mono-safe processing (dynamics, static EQ…) |
 | **v2** | adds a `sc: f32` sidechain **key** per sample | anything that should react to another track (ducking, vocoder…) |
 | **v3** | adds `process_stereo(l, r) -> (l, r)` | time-based / modulated / spatial effects — nearly always what you want |
+| **v4** | adds a **parameter-metadata table** (`ParamMetaV1`: units, integer steps, enum labels) beside a v3-style entry set | any new effect — the sliders window then shows real units, steppers and dropdown pickers automatically |
+
+All 23 bundled effects ship v4 metadata tables — copy any of them as
+the working example (units are named constants in `effect_api.rs`:
+Hz / ms / dB / PERCENT / TIMES / SEMITONES / SECONDS / SAMPLES /
+BEATS; declare steps only where `process()` truncates to integers,
+and enum labels only where it truly quantizes).
 
 The host **enforces** v3 honesty: your effect must ring on a one-sample
 tap test into the expected lane (ping-pong or per-side), and identical

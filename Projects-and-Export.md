@@ -57,6 +57,8 @@ like that during playback, it renders like that.
 | your recordings | your **primary rack folder** (first in the rack) | likewise |
 | effect scripts / presets | `<data>/effects/` (presets in `user presets/`) | likewise |
 | synth scripts / cache | `<data>/synths/`, `~/.cache/slooper-synth` | likewise |
+| track templates / drum kits | `<data>/track-templates/`, `<data>/drum-kits/` | likewise |
+| sampler maps / synth presets | `<data>/sampler-presets/`, `<data>/synth-presets/` | likewise |
 
 `SLOOPER_CONFIG_DIR` / `SLOOPER_DATA_DIR` override the base dirs on
 both OSes. Projects are portable between platforms: a project saved on

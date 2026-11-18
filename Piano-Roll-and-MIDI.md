@@ -6,14 +6,29 @@ Two ways in: draw notes in the **piano roll**, or play them in through
 The grid toolbar's **♫ Piano roll** opens a full-window note editor.
 
 - **Open-what-you-selected:** with a MIDI clip (or a `.mid` asset in the
-  rack) selected, the roll opens **that** for editing — save overwrites
+  rack) selected, the roll opens **that** for editing (double-clicking
+  a MIDI clip on the timeline does the same, and re-clicking the
+  toolbar button re-targets an already-open roll to the current
+  selection) — save overwrites
   the asset in place and every clip using it updates live. With nothing
   selected it starts a fresh pattern; **save** writes a new `roll.mid`
   into your primary folder and places a clip at the playhead.
 - **Drawing:** click on the snap grid to place; drag a note body to
   move; grab its **edges** to resize (same arm-on-press feel as clips);
   marquee-select; `Ctrl/Shift`-click for groups; `Ctrl+A/C/V`, `Delete`.
-  Grid-toolbar **snap off** = notes land anywhere, sample-exact.
+  The roll's **note clipboard** travels: notes copied in one roll paste
+  into another track's roll, at the playhead (the empty-canvas
+  right-click menu carries *Copy notes* / *Paste at playhead*).
+  Right-click a note — or a selection — for the **length menu**:
+  whole … 1/64 across dotted and triplet columns, plus double/halve
+  and delete. The roll's toolbar carries its own **snap** checkbox +
+  subdivision, editing the same grid the timeline uses.
+- **Glides & velocity:** the **glide lane** along the grid bottom draws
+  pitch bends (endpoint dots; the orange mid-dot sets curvature;
+  right-click deletes). **Z-drag** from a note starts a glide at its
+  end — release over another note and the slide lands on that pitch.
+  The **velocity lane** shows per-note velocity as bars; drag anywhere
+  on a bar to set it (group-aware).
 - **Toolbar:** −bar/+bar pattern length, one-click **quantize** (onto
   the current quantize subdivision), preview, clear, save. The status
   shows `notes · bars · bpm` — the tempo **is** the metronome's: change
@@ -85,4 +100,5 @@ while typing in a text box, and auto-repeat never re-triggers.
 | `S` | split at playhead |
 | `Delete` | remove selected clips |
 | `Ctrl+K` | command palette |
+| `F9` | toggle the full-page MIX mixer |
 | `p` / `l` (on a strip) | preview-bounce / loop-record arming |

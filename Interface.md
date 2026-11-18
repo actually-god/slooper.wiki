@@ -5,9 +5,9 @@ This page names every region and the tricks that make the layout fast.
 
 | Region | What's in it |
 | --- | --- |
-| **Top bar** | ☰ settings · engine status · **PLAY/STOP** · `bar.beat` position · **METRO** + bpm + beats/measure + subdivision · **Windows** menu · **Load / Save as / Save / Export** |
+| **Top bar** | ☰ settings · engine status · **PLAY/STOP** · **REC GROUP** master (when a record group is set) · `bar.beat` position · **METRO** + bpm + beats/measure + subdivision · **Windows** menu · **Load / Save as / Save / Export** |
 | **Left panel** | the [asset rack](#the-asset-rack); ☰ also docks the settings panel beside it |
-| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **♫ Piano roll** · zoom slider |
+| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **♫ Piano roll** · **MIX** (full-page mixer, also `F9`) · zoom slider |
 | **Timeline** | pinned ruler with bar numbers (click/drag scrubs, loop handles live here) + one block per track; lanes, clips, one red playhead line across everything |
 | **Mixer dock** (right) | one strip per track, pixel-aligned to its timeline block — see [Mixer & Master Out](Mixer-and-Master-Out) |
 | **Bottom** | MIDI monitor — every event arriving on the MIDI input |
@@ -22,8 +22,14 @@ This page names every region and the tricks that make the layout fast.
   across lanes and overlaps — so stacking is additive by construction.
 - Clips are **references** to rack assets. Drag to move (snapped), drag
   across lane lines to change lanes, select and grab an **edge** to trim.
-- Right-click a track's lane area to clear that track's clips
-  (assets stay in the rack). Right-click a clip to copy it.
+- Right-click a track's lane area for the **Track color** submenu or
+  to clear the track's clips (assets stay in the rack). Right-click a
+  clip for **Copy**, **Duplicate**, **Color**, and **Edit sample**
+  (opens the waveform editor on that clip's asset).
+- Named **colors** mark lanes and mixer headers with a small chip; a
+  track's color is the default its clips inherit. Dragging a
+  multi-clip **selection** moves the whole group — sideways **and**
+  vertically across lanes.
 
 ## Docking, floating, tab groups
 
@@ -69,6 +75,10 @@ screen edge or **floating**:
   the source file.
 - Auditioning (click a row → plays at the master out) never feeds
   recording or export.
+- The rack and its browsers are honest: scan progress shows in place,
+  plugins that failed to load are listed with the reason (and disabled
+  in the picker), and any truncated name reveals the full path on
+  hover. Actions echo to the status line.
 
 ## Zooming & scrolling
 

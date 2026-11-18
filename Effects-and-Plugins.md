@@ -6,18 +6,35 @@ export, bit-for-bit. Open it with the strip's **FX** chip.
 ## The chain window
 
 - One row per slot; **top of the list = first in the signal path**.
-  ↑/↓ reorder, × remove. A slot whose file vanished stays visible as
-  *not loaded* until the next rescan instead of silently shifting your
-  sound.
+  ↑/↓ reorder, × remove, and the slot's **bypass** check-box silences
+  it (script or plugin) without removing it — live and in export. A
+  slot whose file vanished stays visible as *not loaded* until the
+  next rescan instead of silently shifting your sound.
 - **+ effect** picks a script effect (bundled or your own);
   **+ VST plugin** picks a scanned binary plugin (effects *and*
   instruments; instruments can also bind as the track's
   [synth](Tracks-and-Synths)).
 - Click a loaded slot to open its editor: the script's own scripted GUI
   or automatic sliders; plugins get parameter sliders **and** their
-  native editor window (VST2 and VST3 alike, on both OSes).
+  native editor window (VST2 and VST3 alike, on both OSes). Editor
+  windows are titled `Name — track N`, raise themselves on open, and
+  echo their state changes to the status line.
 - Instances are per-track and independent; parameters are live in both
   directions (move a plugin knob → the slider follows, and vice versa).
+- **Factory programs (VST2/VST3):** the PARAMETERS window carries a
+  **program** picker with the plugin's own presets. Your pick saves
+  with the project, re-applies on load, and stays in sync with the
+  plugin's own editor (pick it there → the picker follows). Multi-part
+  VST3 instruments are covered too.
+- **CLAP presets:** the v1 ABI has no factory list; when a CLAP plugin
+  loads a preset on its own, slooper echoes it and persists the
+  plugin-side state. The PARAMETERS window also offers **load
+  preset…** (a file picker that commands the plugin to load it).
+- Sliders show their parameters' **metadata**: real units (Hz, dB, ms,
+  ×, %) in readouts and tooltips, integer steppers where the effect or
+  plugin snaps values, and **dropdown pickers** where a parameter is a
+  switch or a list — true for the 23 bundled effects and read straight
+  from VST3/CLAP plugins.
 
 ## The 23 bundled effects
 
@@ -44,6 +61,11 @@ slooper seeds them once, then they're yours: edit, delete, or hand-write
 one beside them and it appears in the plugin's list instantly, no
 restart. Unknown labels are skipped on load and omitted labels keep
 current values, so a preset can never brick a plugin.
+
+The **same bar shape** appears wherever presets live: effect scripts,
+hosted plugins, **script synths** (per synth), **sampler key maps**,
+**drum kits**, and **track templates** — name box, **save**, a **load**
+picker with delete inside it, and a reset to defaults.
 
 ## Sidechaining
 

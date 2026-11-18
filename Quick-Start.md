@@ -18,12 +18,15 @@ rate) — that's the engine being live.
 ## 2. Meet the rack and the 808
 
 The left panel is the **asset rack**: a list of folders and the audio
-files inside them. A fresh install ships a fourteen-piece **TR-808 drum
-pack** — real samples of a real Roland TR-808.
+files inside them. A fresh install ships a twenty-four-piece **TR-808
+drum pack** — real samples of a real Roland TR-808.
 
 - **Click** a row to audition it (plays through the master out; click
   again to stop; length cap in settings → *preview length*).
 - **Drag** a row onto any track lane. Where it lands snaps to the grid.
+- **Want the whole kit at once?** The drum machine's **kit bar** loads
+  the shipped **808-Kit** preset — sixteen pads mapped in one click
+  (kits save and load by name, too).
 
 ## 3. The grid, the playhead, Space
 
@@ -84,6 +87,7 @@ references your audio; it never embeds it (see
 
 ## Next steps
 
-- Fix levels and pan: [Mixer & Master Out](Mixer-and-Master-Out)
+- Fix levels and pan: [Mixer & Master Out](Mixer-and-Master-Out) —
+  or press `F9` to flip the center area to the full-page MIX mixer
 - Instruments and layered child tracks: [Tracks & Synths](Tracks-and-Synths)
 - Notes without a keyboard: [Piano Roll & MIDI](Piano-Roll-and-MIDI)

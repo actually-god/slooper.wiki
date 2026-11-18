@@ -41,6 +41,7 @@ window.
 | Script effect "compile failed" | The error text is in the chain window — fix the script, hit **Rescan**. Missing rustc entirely → install Rust; the bundled suite still works. |
 | A plugin slot says *not loaded* | Its file moved or the vendor update broke it; the slot keeps its position until the next rescan. Fix the file, rescan. |
 | MP3/OGG export does nothing | Install **ffmpeg** (WAV/FLAC need nothing). |
+| No **program** picker in a plugin's PARAMETERS window | Only plugins that expose factory programs show one (VST2/VST3 — the plugin decides). CLAP's v1 ABI has no factory list; plugin-side preset loads still echo and persist. |
 | Export sounds different from playback | It can't, by construction — if it *seems* different, compare the same span: export renders the full loop region/selection boundaries you chose, tails included. |
 
 ## Where files live

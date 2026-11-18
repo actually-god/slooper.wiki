@@ -9,7 +9,9 @@ Top to bottom:
 - **Header row** — track name (click it to select the track),
   **REC/STOP**, play gate (**on** ⇄ **mute** — mutes the track while its
   clips stay exactly where they are), **MREC**/`M■`, **`+/−`** child
-  lanes, and an `Nc/NL` clips·lanes readout.
+  lanes, and an `Nc/NL` clips·lanes readout. A colored track leads its
+header with a **color chip**; the header's right-click menu carries the
+**Track color** submenu and **Track templates…**.
 - **vol / gain / pan** — three sliders with editable text: **vol**
   post-chain −∞…+6 dB, **gain** a raw pre-chain trim (−100…+100),
   **pan** equal-power −100…+100 with a **0** reset. A raw MIDI readout
@@ -22,6 +24,19 @@ Top to bottom:
   [sidechain](Effects-and-Plugins#sidechaining) key sources.
 - **mono / poly** — whether child lanes share one instrument or get
   private copies.
+
+The *mixer follows tracks* setting (Windows menu / settings) chooses
+whether the dock mirrors the timeline's track heights (default) or
+keeps its own uniform strip layout.
+
+## The MIX page (`F9`)
+
+Press **`F9`** (or the grid toolbar's **MIX** toggle) and the center
+area flips to a full-page mixer console: one **channel column** per
+track — color chip, select, rec/mute, vertical **vol** and **gain**
+faders, pan, and the FX + synth chips. It's the same state as the dock
+strips (one setter behind both), and the dock switches to independent
+layout while the page is open.
 
 Per-track spectrum bars and metering ride every strip; the exact
 numbers for the master bus live where they belong — see below.

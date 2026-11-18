@@ -21,6 +21,7 @@ Everything lives here; this is the catalogue.
 | **MONITORING → live input monitoring** | on: the selected track's chain shapes what you hear (takes still capture raw); off: silence pass-through, everything else keeps working |
 | **preview length (s)** | audition cap for rack clicks (default 5) |
 | **ASSET PREVIEW → enable** | auditioning on/off |
+| **mixer follows tracks** | on (default): mixer dock strips mirror the timeline's track heights and share its scroll; off: uniform mixer-owned layout. The Windows menu carries the same toggle. |
 
 ## Grid
 
