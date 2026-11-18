@@ -52,7 +52,7 @@ hear is what mixes.
 ## Sampler **key maps** — instant kits
 
 A plain sampler plays one sample. The sampler window carries the
-**key map** in its body: spread **up to 8 samples across the full
+**key map** in its body: spread **up to 64 samples across the full
 128-note range**, laid out as a real piano:
 
 - each **slot** = one rack asset + a **root note** (drag its block on
