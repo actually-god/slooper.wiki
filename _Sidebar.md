@@ -21,7 +21,8 @@
 
 #### Extend
 [Writing Plugins](Writing-Plugins) ·
-[Building from Source](Building-from-Source)
+[Building from Source](Building-from-Source) ·
+[Agent Automation (MCP)](Agent-Automation)
 
 #### Elsewhere
 [Releases](https://github.com/actually-god/slooper/releases) ·

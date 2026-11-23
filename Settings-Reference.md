@@ -60,6 +60,16 @@ snap subdivision and auto-quantize live on the grid toolbar. Details in
 - **Effects folder / Rescan effects** — script effects live in
   `<data>/effects`; rescan hot-reloads edits.
 
+## Agent automation (MCP)
+
+| Setting | Notes |
+| --- | --- |
+| **MCP server (control this instance)** | built-in [MCP](https://modelcontextprotocol.io) server for AI agents; off by default, applies live, listens on `127.0.0.1` only — port + token land in `mcp-endpoint.json` in the data folder |
+| **port** | loopback port; `0` picks a free one, the one actually used is always in the endpoint file |
+| **read-only** | hard latch: the agent may read everything, all writing tools are refused until unticked |
+
+Walkthrough + full tool reference: [Agent Automation (MCP)](Agent-Automation).
+
 ## Crash & diagnostics
 
 - Windows: crash dumps land in the data dir and the report window
