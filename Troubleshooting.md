@@ -14,6 +14,7 @@ window.
 | Record button does nothing | Takes write into the **primary (first) rack folder** before they can become clips — if you removed every folder, press **+ folder**; the status line names the reason. |
 | Recorded take starts late/early | Settings → **latency (ms)**; also check auto-quantize/snap for grid drift you can *hear*. |
 | VST editor window doesn't open | The plugin refused (the status line says so) or its GUI needs a helper (yabridge on Linux). The session survives either way — the audio slot keeps working. |
+| Sound died when the audio server went down (Linux) | USB-DAC unplug, device-profile switch or a PipeWire crash: the status line reads **JACK server lost — reconnecting…**, and slooper rebuilds its client by itself — port choice and MIDI links come back automatically and it echoes **JACK server recovered — audio restored**. A server that keeps *refusing* gets three rebuilds and then stops; re-pick your ports in ☰ settings to retry immediately. |
 
 ## MIDI
 
@@ -33,12 +34,13 @@ window.
 | A clip looks dark at the end | That's a **silent extension** you dragged past the asset end — the amber marker is where real audio stops; drag the edge back. |
 | Trim won't go past a point | Trimming windows the asset; drag the head **outward** to re-expose what you cut earlier. |
 | Deleted an asset's file by mistake | **Remove** in the rack never touches the file on disk; if *you* deleted the file, slooper re-finds it by name in the project's audio folder or any rack folder. |
+| Sampler map / drum kit loads full of `(missing)` | Only a genuinely gone file does that — maps and kits resolve their samples through your rack folders even after a restart or a moved folder (slots re-point to the new location automatically). The load message names each missing slot: re-add that folder or re-pick that one sample. |
 
 ## Effects & plugins
 
 | Symptom | Fix |
 | --- | --- |
-| Script effect "compile failed" | The error text is in the chain window — fix the script, hit **Rescan**. Missing rustc entirely → install Rust; the bundled suite still works. |
+| Script effect "compile failed" | The error text is in the chain window — fix the script, hit **Rescan**. Missing rustc entirely → install Rust — slooper notices a new or repaired toolchain while running (no restart needed); the bundled suite still works without Rust. |
 | A plugin slot says *not loaded* | Its file moved or the vendor update broke it; the slot keeps its position until the next rescan. Fix the file, rescan. |
 | MP3/OGG export does nothing | Install **ffmpeg** (WAV/FLAC need nothing). |
 | No **program** picker in a plugin's PARAMETERS window | Only plugins that expose factory programs show one (VST2/VST3 — the plugin decides). CLAP's v1 ABI has no factory list; plugin-side preset loads still echo and persist. |

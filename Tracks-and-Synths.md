@@ -57,6 +57,12 @@ A plain sampler plays one sample. The sampler window carries the
 
 - each **slot** = one rack asset + a **root note** (drag its block on
   the piano roll, or click a key),
+- **drag & drop**: drag a rack asset straight onto the map — a lane row
+  replaces just that velocity layer, a key (piano strip or lane row)
+  replaces every layer of that key, and a drop on an empty map creates
+  the first layer at C3; every zone explains its drop on hover,
+- the map **scrolls both axes** when content overflows, and its black
+  keys follow the real 2+3 piano pattern down the full 128 notes,
 - **velocity layers**: a slot can stack layers recorded at different
   dynamics — a layer's `v` means "this sample was captured at that
   dynamic", and harder hits push past unity (up to ×4),
@@ -68,7 +74,11 @@ A plain sampler plays one sample. The sampler window carries the
   track's sampler,
 - every map edit previews immediately (the map *is* the audition),
   saves with the project, and lives on a **preset bar**: named
-  maps with save / load / delete / defaults.
+  maps with save / load / delete / defaults. Slots point at the
+  **canonical rack file**, so maps, presets and drum kits re-resolve
+  their samples after a restart or a moved rack folder — a `(missing)`
+  marker only appears for a genuinely gone file, and the load message
+  names each such slot.
 
 ## Drum kits & track templates
 

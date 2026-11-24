@@ -88,7 +88,11 @@ Every strip has an **SC** picker: check which tracks **key this track's
 chain**. The sidechain compressor ducks, the vocoder speaks, anything
 v2-aware reacts — with zero routing graph, zero added latency beyond one
 audio block (~2.6 ms), and **export ducks exactly like the live mix**. A
-track can never key itself. Design notes:
+track can never key itself. The key is tapped **after the sender's
+pan** and ignores its fader and mute entirely — mixing a loud source
+down never weakens the ducking it drives. Two levels scale it: a
+per-sender **send** slider (MIX page) and a per-receiver **receive**
+slider on each source chip in the chain window. Design notes:
 [docs/SIDECHAIN.md](https://github.com/actually-god/slooper/blob/main/docs/SIDECHAIN.md).
 
 ## Loading your VSTs

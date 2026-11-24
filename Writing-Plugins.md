@@ -75,11 +75,20 @@ per-sample rendering, with the host's preset/param machinery.
 map), `drums.rs` and `pad.rs` ship in the folder as references.
 Your synth appears in every track's ♪ picker after a rescan (⟳).
 
+Expression is **opt-in** through a cumulative companion table, like the
+effect ladder: export `slooper_synth_info_v2` `{abi, bend}` to receive
+GLIDE-lane bends (a full deflection is ±12 semitones, held notes track
+the line), and `slooper_synth_info_v3` `{abi, bend, poly_at}` to also
+receive per-note aftertouch per voice (raw MIDI byte 0..=127 — your
+script owns the curve). Scripts that export nothing load and behave
+exactly as before.
+
 ## Where to go deeper
 
-- the contract sources:
-  [`effect_api.rs`](https://github.com/actually-god/slooper/blob/main/src/effect_api.rs),
-  [`synth_api.rs`](https://github.com/actually-god/slooper/blob/main/src/synth_api.rs)
+- the contract sources (the exact files your script `include!`s, kept
+  current by the app):
+  [`effects/effect_api.rs`](https://github.com/actually-god/slooper/blob/main/effects/effect_api.rs),
+  [`synths/synth_api.rs`](https://github.com/actually-god/slooper/blob/main/synths/synth_api.rs)
 - the suite protocol essay:
   [docs/EFFECT-SUITE.md](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md)
 - synth hosting internals:

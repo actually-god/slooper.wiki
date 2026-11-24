@@ -46,6 +46,9 @@ snap subdivision and auto-quantize live on the grid toolbar. Details in
 - **GUI scale**, theme bits, and the same **dock all / float all /
   reset window layout** trio the Windows menu carries.
 - Status-line verbosity for plugin loading / errors.
+- The panel ends with an **internal version** row (the build's
+  internal revision — quote it in bug reports); the public version
+  shows under the app name in the top bar.
 
 ## Projects
 

@@ -23,12 +23,17 @@ The grid toolbar's **♫ Piano roll** opens a full-window note editor.
   whole … 1/64 across dotted and triplet columns, plus double/halve
   and delete. The roll's toolbar carries its own **snap** checkbox +
   subdivision, editing the same grid the timeline uses.
-- **Glides & velocity:** the **glide lane** along the grid bottom draws
-  pitch bends (endpoint dots; the orange mid-dot sets curvature;
-  right-click deletes). **Z-drag** from a note starts a glide at its
-  end — release over another note and the slide lands on that pitch.
-  The **velocity lane** shows per-note velocity as bars; drag anywhere
-  on a bar to set it (group-aware).
+- **Pitch curves & velocity:** each note carries its own **pitch
+  curve**, drawn right on the note body — **Z+drag** paints a freehand
+  curve (release over another note and the slide lands on its pitch,
+  808-style); selecting a note reveals draggable **control points**
+  (Shift snaps time, Ctrl snaps 100-cent steps); **Alt+Z** warps the
+  whole curve; **Shift+right-click** clears just the curve. Up to 16
+  points per note, ±2 octaves, smooth between them — and every edit
+  bakes and re-auditions while you draw. The old separate **glide
+  lane** is retired: it shows only for legacy projects whose bends
+  lived in gaps. The **velocity lane** shows per-note velocity as
+  bars; drag anywhere on a bar to set it (group-aware).
 - **Toolbar:** −bar/+bar pattern length, one-click **quantize** (onto
   the current quantize subdivision), preview, clear, save. The status
   shows `notes · bars · bpm` — the tempo **is** the metronome's: change
@@ -80,9 +85,22 @@ bend and **per-note aftertouch** from the input reach instruments on
 their own channel/voice — what LinnStrument / SEABOARD / KeyStep-37-in-MPE
 send per note group. MIDI takes record both lanes (14-bit bends,
 per-note pressure), playback replays them, and hosted plugins react per
-channel. Built-in script synths don't respond to bend/poly-AT (their ABI
-is v1). Off by default — plain single-channel setups are byte-identical
-to before.
+channel — VST2/VST3 **and** CLAP. Built-in and scripted instruments
+answer too: GLIDE-lane bends reach them over the script ABI, and so
+does per-note pressure — the whole bundled set reacts (the drums
+choke, brighten or raise head tension by pad class; granular thickens
+and brightens its cloud). Off by default — plain single-channel
+setups are byte-identical to before.
+
+## Bend range (hosted instruments)
+
+Glide curves and wheel bends are drawn in **semitones**, but each
+instrument track carries a **bend range** setting (PARAMETERS window;
+default ±2 st, `0` disables bend, saved with the project). slooper
+programs the plugin with the standard MIDI pitch-bend-sensitivity
+message (RPN 0) and rescales the wheel to match, so a written 7-semitone
+glide hears exactly 7 semitones on every plugin — deeper bends simply
+need a wider range.
 
 ## Keyboard defaults
 

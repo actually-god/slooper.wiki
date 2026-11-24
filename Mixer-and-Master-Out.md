@@ -11,7 +11,8 @@ Top to bottom:
   clips stay exactly where they are), **MREC**/`M■`, **`+/−`** child
   lanes, and an `Nc/NL` clips·lanes readout. A colored track leads its
 header with a **color chip**; the header's right-click menu carries the
-**Track color** submenu and **Track templates…**.
+**Track color** submenu and **Track templates…** **Shift-click** adds
+the track to the selection (a plain click replaces it).
 - **vol / gain / pan** — three sliders with editable text: **vol**
   post-chain −∞…+6 dB, **gain** a raw pre-chain trim (−100…+100),
   **pan** equal-power −100…+100 with a **0** reset. A raw MIDI readout
@@ -21,7 +22,10 @@ header with a **color chip**; the header's right-click menu carries the
 - **FX** chip → the track's [chain](Effects-and-Plugins);
   **♪ synth** picker (or **GUI** on plugin-bound tracks) → the
   [instrument](Tracks-and-Synths); **SC** picker → the
-  [sidechain](Effects-and-Plugins#sidechaining) key sources.
+  [sidechain](Effects-and-Plugins#sidechaining) key sources. Inside a
+  chain window, every routed "Sidechain in" source chip carries a
+  **receive** slider — one source can key one chain hard and another
+  barely, independent of how loudly it is sent.
 - **mono / poly** — whether child lanes share one instrument or get
   private copies.
 
@@ -34,9 +38,17 @@ keeps its own uniform strip layout.
 Press **`F9`** (or the grid toolbar's **MIX** toggle) and the center
 area flips to a full-page mixer console: one **channel column** per
 track — color chip, select, rec/mute, vertical **vol** and **gain**
-faders, pan, and the FX + synth chips. It's the same state as the dock
+faders, pan, a **send** row, and the FX + synth chips. The **send**
+slider scales the key bus this track feeds to *every* chain that
+routes it — ducking strength set once, and immune to the track's
+fader and mute. It's the same state as the dock
 strips (one setter behind both), and the dock switches to independent
 layout while the page is open.
+
+Preview routes to a SET of tracks: multi-select (Shift-click the
+headers, or toggle rows in the track-pick menu) and the audition
+voice sounds on every selected track at once — a sidechain source and
+its target become audible as a pair, ducking and all.
 
 Per-track spectrum bars and metering ride every strip; the exact
 numbers for the master bus live where they belong — see below.
@@ -50,7 +62,9 @@ else (right edge by default). Contents:
 
 - **master volume** −∞…+6 dB;
 - **peak L/R (dBFS)** meters with sample-peak hold and a red **clip
-  LED** that latches on any full-scale sample;
+  LED** that latches on any full-scale sample — **click the LED** (or
+  the meter column) to reset it; `reset I` clears it along with the
+  integrated pass;
 - **BS.1770-4 loudness**: momentary / short-term / **integrated LUFS**
   plus **LRA** — the same measurement basis as dedicated loudness
   meters. `reset I` restarts the integrated pass, so you can measure a
@@ -72,9 +86,9 @@ else (right edge by default). Contents:
 ## Signal order, all of it
 
 ```
-per track:   clips(sum, post-trim) × clip-gain → gain → chain(order) × volume → pan ─┐
-SC tap:      dry × amp, pre-pan, → routed to any other track's chain key             │
-master:      Σ tracks → master volume → meters / loudness / spectrum → outputs        ┘
+per track:   clips(sum, post-trim) × clip-gain → gain → chain(order) × volume → pan → Σ
+SC send:     post-pan dry (fader/mute-proof) × send level → into any receiving chain, × receive level
+master:      Σ tracks → master volume → meters / loudness / spectrum → outputs
 outputs:     per-port L / R / both routing (☰ settings)
 ```
 
