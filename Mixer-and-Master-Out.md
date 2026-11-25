@@ -36,9 +36,10 @@ keeps its own uniform strip layout.
 ## The MIX page (`F9`)
 
 Press **`F9`** (or the grid toolbar's **MIX** toggle) and the center
-area flips to a full-page mixer console: one **channel column** per
-track — color chip, select, rec/mute, vertical **vol** and **gain**
-faders, pan, a **send** row, and the FX + synth chips. The **send**
+area flips to the **MIX page**: a full-page console with one
+**channel column** per track — color chip, select, rec/mute, vertical
+**vol** and **gain** faders, pan, a **send** row, and the FX + synth
+chips. The **send**
 slider scales the key bus this track feeds to *every* chain that
 routes it — ducking strength set once, and immune to the track's
 fader and mute. It's the same state as the dock

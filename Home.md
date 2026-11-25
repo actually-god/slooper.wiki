@@ -26,7 +26,7 @@ that change what your keys mean. What's on screen is what the audio does.
 | --- | --- |
 | get slooper running | [Install](Install) |
 | make sound in five minutes | [Quick Start](Quick-Start) |
-| understand the window | [Interface Tour](Interface) |
+| understand the window | [Interface](Interface) |
 | record something | [Recording](Recording) |
 | use synths / child tracks / key maps | [Tracks & Synths](Tracks-and-Synths) |
 | write notes by hand or drive it from a controller | [Piano Roll & MIDI](Piano-Roll-and-MIDI) |
@@ -34,9 +34,10 @@ that change what your keys mean. What's on screen is what the audio does.
 | set levels and hit a loudness target | [Mixer & Master Out](Mixer-and-Master-Out) |
 | save work and render audio | [Projects & Export](Projects-and-Export) |
 | configure ports, bindings, appearance | [Settings Reference](Settings-Reference) |
-| write my own effect or synth | [Writing Plugins](Writing-Plugins) |
 | fix something that misbehaves | [Troubleshooting](Troubleshooting) |
+| write my own effect or synth | [Writing Plugins](Writing-Plugins) |
 | compile from source | [Building from Source](Building-from-Source) |
+| let an AI agent drive the running app | [Agent Automation](Agent-Automation) |
 
 ## The five-minute version
 

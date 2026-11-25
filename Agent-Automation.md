@@ -4,7 +4,10 @@ it build tracks, set levels and edit notes while you talk. Open
 server** — slooper starts a small server that is only reachable from
 **this machine**, and writes its port plus a secret token to
 `mcp-endpoint.json` in your data folder (`~/.local/share/slooper/` on
-Linux, `%LOCALAPPDATA%\slooper\` on Windows). Nothing listens until you
+Linux, `%LOCALAPPDATA%\slooper\` on Windows). The server listens on port
+**47618** by default; set the **port** setting to `0` and slooper picks
+a free one — whichever port is actually in use is always the one written
+to `mcp-endpoint.json`. Nothing listens until you
 tick it; untick and every socket closes.
 
 ## Point your client at the bridge

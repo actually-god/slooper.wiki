@@ -12,8 +12,8 @@ Open **☰ settings** (top-left). Two lists matter:
   downmix to that port; L/R route just that side of the stereo mix.
 
 Press **Apply Selection**. Your choice is remembered and re-applied on
-every launch. The top bar then reads `slooper @ 48000 Hz` (your sample
-rate) — that's the engine being live.
+every launch. The engine readout in the top bar then shows
+`48000 Hz · ready` (your sample rate) — that's the engine being live.
 
 ## 2. Meet the rack and the 808
 
@@ -88,6 +88,6 @@ references your audio; it never embeds it (see
 ## Next steps
 
 - Fix levels and pan: [Mixer & Master Out](Mixer-and-Master-Out) —
-  or press `F9` to flip the center area to the full-page MIX mixer
+  or press `F9` to flip the center area to the MIX page
 - Instruments and layered child tracks: [Tracks & Synths](Tracks-and-Synths)
 - Notes without a keyboard: [Piano Roll & MIDI](Piano-Roll-and-MIDI)

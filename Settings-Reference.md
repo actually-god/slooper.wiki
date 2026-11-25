@@ -71,7 +71,7 @@ snap subdivision and auto-quantize live on the grid toolbar. Details in
 | **port** | loopback port; `0` picks a free one, the one actually used is always in the endpoint file |
 | **read-only** | hard latch: the agent may read everything, all writing tools are refused until unticked |
 
-Walkthrough + full tool reference: [Agent Automation (MCP)](Agent-Automation).
+Walkthrough + full tool reference: [Agent Automation](Agent-Automation).
 
 ## Crash & diagnostics
 

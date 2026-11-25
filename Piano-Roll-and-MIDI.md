@@ -118,5 +118,5 @@ while typing in a text box, and auto-repeat never re-triggers.
 | `S` | split at playhead |
 | `Delete` | remove selected clips |
 | `Ctrl+K` | command palette |
-| `F9` | toggle the full-page MIX mixer |
+| `F9` | toggle the MIX page |
 | `p` / `l` (on a strip) | preview-bounce / loop-record arming |

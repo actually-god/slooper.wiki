@@ -14,7 +14,7 @@ window.
 | Record button does nothing | Takes write into the **primary (first) rack folder** before they can become clips — if you removed every folder, press **+ folder**; the status line names the reason. |
 | Recorded take starts late/early | Settings → **latency (ms)**; also check auto-quantize/snap for grid drift you can *hear*. |
 | VST editor window doesn't open | The plugin refused (the status line says so) or its GUI needs a helper (yabridge on Linux). The session survives either way — the audio slot keeps working. |
-| Sound died when the audio server went down (Linux) | USB-DAC unplug, device-profile switch or a PipeWire crash: the status line reads **JACK server lost — reconnecting…**, and slooper rebuilds its client by itself — port choice and MIDI links come back automatically and it echoes **JACK server recovered — audio restored**. A server that keeps *refusing* gets three rebuilds and then stops; re-pick your ports in ☰ settings to retry immediately. |
+| Sound died when the audio server went down (Linux) | USB-DAC unplug, device-profile switch or a PipeWire crash: the status line reads **JACK server lost — reconnecting…**, and slooper rebuilds its client by itself — port choice and MIDI links come back automatically and it echoes **JACK server recovered — audio restored** (server name and sample rate appended). A server that keeps *refusing* gets three rebuilds and then stops; re-pick your ports in ☰ settings to retry immediately. |
 
 ## MIDI
 

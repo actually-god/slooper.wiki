@@ -33,7 +33,7 @@ No JACK, no extra SDK: the shipping Windows build talks WASAPI straight.
 ## Build & run
 
 ```sh
-git clone https://github.com/actively-god/slooper   # (actually-god/slooper)
+git clone https://github.com/actually-god/slooper
 cd slooper
 cargo build --release
 ./target/release/slooper        # Windows: target\release\slooper.exe

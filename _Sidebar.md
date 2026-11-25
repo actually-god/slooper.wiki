@@ -5,7 +5,7 @@
 #### Get going
 [Install](Install) ·
 [Quick Start](Quick-Start) ·
-[Interface Tour](Interface)
+[Interface](Interface)
 
 #### Make music
 [Recording](Recording) ·
@@ -22,7 +22,7 @@
 #### Extend
 [Writing Plugins](Writing-Plugins) ·
 [Building from Source](Building-from-Source) ·
-[Agent Automation (MCP)](Agent-Automation)
+[Agent Automation](Agent-Automation)
 
 #### Elsewhere
 [Releases](https://github.com/actually-god/slooper/releases) ·

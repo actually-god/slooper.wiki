@@ -101,8 +101,8 @@ clip × gain → [chain: effects & plugins in list order] → × volume → pan 
 - **vol** and master are −∞…+6 dB (unity at ~¾ slider); **gain** is a
   raw pre-chain trim; **pan** is equal-power, −100…+100, with editable
   text and a 0-reset.
-- The chain order **is** the top-to-bottom order in the FX window; ↑↓
-  reorders, × removes. Instances are **per track** — the same plugin on
+- The chain order **is** the top-to-bottom order in the chain window;
+  ↑↓ reorders, × removes. Instances are **per track** — the same plugin on
   two tracks is two independent copies.
 - **MIDI clips play silently** until the track has an instrument — the
   status line tells you when a synth failed to load.

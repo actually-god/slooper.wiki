@@ -7,7 +7,7 @@ This page names every region and the tricks that make the layout fast.
 | --- | --- |
 | **Top bar** | ☰ settings · app name + public **version** · engine status · **PLAY/STOP** · **REC GROUP** master (when a record group is set) · `bar.beat` position · **METRO** + bpm + beats/measure + subdivision · **Windows** menu · **Load / Save as / Save / Export** |
 | **Left panel** | the [asset rack](#the-asset-rack); ☰ also docks the settings panel beside it |
-| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **♫ Piano roll** · **MIX** (full-page mixer, also `F9`) · zoom slider |
+| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **♫ Piano roll** · **MIX** (toggles the MIX page, also `F9`) · zoom slider |
 | **Timeline** | pinned ruler with bar numbers (click/drag scrubs, loop handles live here) + one block per track; lanes, clips, one red playhead line across everything |
 | **Mixer dock** (right) | one strip per track, pixel-aligned to its timeline block — see [Mixer & Master Out](Mixer-and-Master-Out) |
 | **Bottom** | MIDI monitor — every event arriving on the MIDI input |

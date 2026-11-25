@@ -1,3 +1,7 @@
+For anyone who wants their work safe and out the door: the `.slooper`
+project format, what travels when you load a project, every export
+scope and format, and where each file lives on Linux and Windows.
+
 ## Projects: save, load, import-slices
 
 - **`Ctrl+S`** saves. First save of a session asks for a **name**; after

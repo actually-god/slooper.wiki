@@ -53,13 +53,17 @@ sudo apt install ./slooper-<version>_amd64.deb
 ### Fedora / openSUSE — .rpm
 
 ```sh
-sudo rpm -Uvh slooper-<version>-1.x86_64.rpm     # or: sudo dnf install ./…rpm
+sudo rpm -Uvh slooper-<version>-1.fc40.x86_64.rpm  # or: sudo dnf install ./…rpm
 ```
 
 ### Any x86_64 distro — tarball
 
+The tarball unpacks to a folder holding an `usr/` tree plus its
+README and license files:
+
 ```sh
-sudo tar -C / --zstd -xf slooper-<version>-linux-x86_64.tar.zst
+tar --zstd -xf slooper-<version>-linux-x86_64.tar.zst
+sudo cp -a slooper-<version>-linux-x86_64/usr /   # binary + desktop entry + icon
 # uninstall:
 sudo rm /usr/bin/slooper /usr/share/applications/slooper.desktop \
         /usr/share/pixmaps/slooper.png
