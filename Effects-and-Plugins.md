@@ -56,9 +56,12 @@ One row per parameter, for script effects and hosted plugins alike.
 All shipped as ordinary scripts in the effects folder — editable, hot-
 rescannable, and updated (with a `.bak` of your overwritten stock copy)
 when the app updates. Every one is stereo-aware and sidechain-capable
-where that makes sense. Full parameter tables live in
+where that makes sense. The roster — every effect with its key parameters
+— lives in
 **[docs/EFFECT-SUITE.md](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md)**;
-the short list:
+the complete set of any effect's parameters shows right in the app —
+hover any widget in the effect editor for its name, current value and
+full range with unit. The short list:
 
 | Family | Effects |
 | --- | --- |

@@ -80,10 +80,12 @@ slooper talks to a **JACK** server and *never starts one for you*. The
 easy path on a modern desktop:
 
 ```sh
-# Debian/Ubuntu
+# Debian 12 / Ubuntu 24.04+
 sudo apt install pipewire pipewire-jack
+# Ubuntu 22.04 has no pipewire-jack package — jackd2 provides libjack:
+sudo apt install jackd2
 # Fedora
-sudo dnf install pipewire-jack-audio-libs
+sudo dnf install pipewire pipewire-jack-audio-connection-kit-libs
 # Arch
 sudo pacman -S pipewire pipewire-pulse wireplumber   # pipewire-jack optional
 ```

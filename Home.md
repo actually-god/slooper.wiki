@@ -71,7 +71,7 @@ This wiki is the **task-oriented** guide. The repo keeps the reference
 material where the code lives:
 
 - [`docs/USAGE.md`](https://github.com/actually-god/slooper/blob/main/docs/USAGE.md) — full feature reference
-- [`docs/EFFECT-SUITE.md`](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md) — every bundled effect, every parameter
+- [`docs/EFFECT-SUITE.md`](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md) — every bundled effect and its key parameters
 - [`docs/PLUGINS.md`](https://github.com/actually-god/slooper/blob/main/docs/PLUGINS.md) — synth scripts & VST hosting internals
 - [`docs/SIDECHAIN.md`](https://github.com/actually-god/slooper/blob/main/docs/SIDECHAIN.md) — sidechain routing design
 - [`CHANGELOG.md`](https://github.com/actually-god/slooper/blob/main/CHANGELOG.md) — what changed in each release
