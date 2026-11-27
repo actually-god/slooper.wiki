@@ -10,7 +10,12 @@ scope and format, and where each file lives on Linux and Windows.
   Save as / Load** mirror the keys.
 - The **projects folder** is a setting (default
   `~/.local/share/slooper-projects`); the **Load** list shows every
-  project newest-first.
+  project newest-first. Picking one asks **Load project?** first:
+  *Load* proceeds, *Cancel* / `Esc` keeps your session, and a named
+  session gets a one-step **Save current & load**. Saving under a name
+  that is already a *different* project file asks before overwriting,
+  with a remembered *Never warn again*; saving over your own loaded
+  project never asks.
 - A `.slooper` file is a small versioned JSON document: grid,
   quantize/snap, per-track mixer + chain + synth binding (with
   parameters and MIDI bindings), the whole track/lane/clip arrangement,

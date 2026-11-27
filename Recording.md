@@ -23,6 +23,13 @@ On stop, all at once:
   child lane** when something already occupies that span,
 - it's quantized if **auto-quantize** is on.
 
+**Several devices, several clips.** With more than one input device ticked
+in INPUTS, each ticked device is captured **separately** — one clip per
+device on the armed track, named
+`project name-input device name-Track number`, with `-2`, `-3`, … appended
+when you record the same device again. Nothing ticked (or exactly one)
+records one clip as before.
+
 Your take captures the **raw, unprocessed input**. Effects on the track
 affect what you *hear* (monitoring rides the selected track's chain),
 never what lands on disk. That's deliberate: the clip stays clean, the
@@ -58,6 +65,17 @@ while rolling inside the loop:
 
 A ~50 ms hand-off gap at each wrap is normal — that's the pass being
 written between takes. Loop record captures raw input like a normal take.
+
+## Record groups
+
+Select several tracks, then the track **head menu → REC group
+(selection)** joins them (later joins keep order; **Leave group** removes
+just the selected members). One top-bar **REC GROUP** button now arms
+every member at once — each with its own ticked input sources — and
+flips to **STOP GROUP** while any member is recording, stopping them
+together. The loop (`l`) selector is LINKED across group members;
+everything else stays per-track. With an empty group the button is
+greyed and says why.
 
 ## MIDI takes — MREC
 

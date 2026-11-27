@@ -6,7 +6,7 @@ Everything lives here; this is the catalogue.
 
 | Setting | What it does |
 | --- | --- |
-| **INPUTS** | tick the remote output ports to record into slooper; multiple sum |
+| **INPUTS** | tick the remote output ports to record into slooper; with several ticked, each device records as its own clip |
 | **OUTPUTS** | per port: **L** / **R** / both (both = mono downmix to that port) |
 | **Apply Selection** | commits; remembered and auto-re-applied every launch and on graph rebuilds |
 | **MIDI INPUTS** (Windows) | pick MIDI devices; hot-plug aware |
@@ -33,12 +33,15 @@ snap subdivision and auto-quantize live on the grid toolbar. Details in
 
 ## Bindings
 
-- **MIDI bindings** — the full action table (per-track record / MREC /
-  clear / gate ×16, track select, play/stop all, export, metronome,
-  vol/gain/pan knobs with axis calibration). See
+- **MIDI + KEYBOARD BINDINGS** — the global action table (per-track
+  record / MREC / clear / gate ×16, track select, play/stop all,
+  export, metronome, vol/gain/pan knobs with axis calibration) plus
+  every rebindable shortcut. **Reset to Defaults** restores the
+  keyboard, clears the global MIDI bindings and knob calibrations,
+  and asks first — the per-project bindings window is untouched. See
   [Piano Roll & MIDI](Piano-Roll-and-MIDI).
-- **Keyboard** — every shortcut rebindable; `Reset to defaults`
-  restores the factory table.
+- **MIDI bindings window** (GUI section checkbox / Windows menu) —
+  per-project knob/button → value bindings; saved in the project.
 - **MPE support** — per-voice bend/aftertouch routing (off by default).
 
 ## GUI

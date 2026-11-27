@@ -5,9 +5,9 @@ This page names every region and the tricks that make the layout fast.
 
 | Region | What's in it |
 | --- | --- |
-| **Top bar** | ☰ settings · app name + public **version** · engine status · **PLAY/STOP** · **REC GROUP** master (when a record group is set) · `bar.beat` position · **METRO** + bpm + beats/measure + subdivision · **Windows** menu · **Load / Save as / Save / Export** |
+| **Top bar** | ☰ settings · app name + public **version** · status/echo strip · **PLAY/STOP** · **REC GROUP** master (greyed, with its reason on hover, until you join a [record group](Recording#record-groups)) · `bar.beat` position · **METRO** + bpm + beats/measure · **Windows** menu · **Load / Save as / Save / Export** — as the window narrows, the grid and view controls fold into a **More…** popup; nothing ever clips |
 | **Left panel** | the [asset rack](#the-asset-rack); ☰ also docks the settings panel beside it |
-| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **♫ Piano roll** · **MIX** (toggles the MIX page, also `F9`) · zoom slider |
+| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **✎ Automation** (curve editor) · **♫ Piano roll** · **MIX** (toggles the MIX page, also `F9`) · zoom slider |
 | **Timeline** | pinned ruler with bar numbers (click/drag scrubs, loop handles live here) + one block per track; lanes, clips, one red playhead line across everything |
 | **Mixer dock** (right) | one strip per track, pixel-aligned to its timeline block — see [Mixer & Master Out](Mixer-and-Master-Out) |
 | **Bottom** | MIDI monitor — every event arriving on the MIDI input |
@@ -86,6 +86,11 @@ screen edge or **floating**:
   beyond the rack: shortened names in chain rows, the +effect / +VST
   browsers, the synth picker and the preset dropdowns reveal the full
   name on hover.
+- The status/echo strip carries the **latest verdict** about 6 seconds,
+  then fades and hands the bar back to the engine summary — hover it to
+  read the last message in full. One law applies across every surface:
+  a control that can't run is greyed with the reason in its hover, never
+  silently inert.
 
 ## Zooming & scrolling
 

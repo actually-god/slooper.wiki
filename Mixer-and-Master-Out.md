@@ -38,11 +38,12 @@ keeps its own uniform strip layout.
 Press **`F9`** (or the grid toolbar's **MIX** toggle) and the center
 area flips to the **MIX page**: a full-page console with one
 **channel column** per track — color chip, select, rec/mute, vertical
-**vol** and **gain** faders, pan, a **send** row, and the FX + synth
-chips. The **send**
+**vol** and **gain** faders, pan, the **send** and **s-pan** rows, and
+the FX + synth chips. The **send**
 slider scales the key bus this track feeds to *every* chain that
 routes it — ducking strength set once, and immune to the track's
-fader and mute. It's the same state as the dock
+fader and mute — while **s-pan** pans the key left/right before it is
+summed into the mono detector. It's the same state as the dock
 strips (one setter behind both), and the dock switches to independent
 layout while the page is open.
 

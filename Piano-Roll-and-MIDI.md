@@ -62,17 +62,26 @@ event — check it first when a controller "isn't working".
 
 ## Binding actions to your controller
 
-**Settings → MIDI bindings**: click an action's cell (it turns blue,
-*listening…*) and send a **Note On/Off, CC, or Program Change** — the
-first matching message binds. Velocity/CC value is ignored for trigger
-actions. `Esc` cancels, `Del` clears, **Reset to defaults** restores the
-factory keyboard.
+**Settings → MIDI + KEYBOARD BINDINGS** (search `bindings`): click an
+action's cell (it turns blue, *listening…*) and send a **Note On/Off,
+CC, or Program Change** — the first matching message binds.
+Velocity/CC value is ignored for trigger actions. `Esc` cancels, `Del`
+clears. **Reset to Defaults** (asks first) restores every shortcut **and**
+clears the app-global MIDI bindings and knob calibrations — the
+per-project bindings in the **MIDI bindings** window are untouched.
 
 Bindable: per-track **record / MREC / clear / play-gate** (×16), track
 select 1–16 + next/prev, **play all / stop all**, **export**,
 **metronome**, and per-track **volume / gain / pan (knob)** — knobs read
 the raw 0–127 and support a three-step **axis calibration** wizard (lock
 min, lock max; reversed travel auto-inverts).
+
+Separately, a dockable **MIDI bindings window** (tick it in the Windows
+menu or Settings → GUI) maps controller knobs and buttons onto
+**project values** — a hardware fader → track volume, a pad → mute.
+Pick the target with **bind to →** (searchable), hit **learn**, and each
+bound row carries **relearn** and **✕** to unbind. These save with the
+project (details: [Tracks & Synths](Tracks-and-Synths) / automation).
 
 Messages that are **not bound to anything** are exactly the ones
 [MREC](Recording#midi-takes--mrec) records — so your transport buttons
@@ -112,6 +121,7 @@ while typing in a text box, and auto-repeat never re-triggers.
 | `Space` | play/stop everything (holds position) |
 | `R` / `C` / `E` / `M` | record / clear / export / metronome |
 | `1`–`4` | select track (5–16 bindable) |
+| `Home` / `End` | playhead to selection start / end (loop / project when nothing is selected) |
 | `Ctrl+S` / `Ctrl+Shift+S` | save / save-as |
 | `Ctrl+A` `Ctrl+C` `Ctrl+V` `Ctrl+D` | select all / copy / paste / duplicate |
 | `Ctrl+M` | merge selected clips into one new asset |

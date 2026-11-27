@@ -7,7 +7,8 @@ knowledge assumed. If slooper doesn't launch yet, see
 Open **☰ settings** (top-left). Two lists matter:
 
 - **INPUTS** — tick the ports you want to record (your mic or audio
-  interface's outputs). Multiple selections sum together.
+  interface's outputs). With several ticked, each device records as
+  its own clip.
 - **OUTPUTS** — for each port tick **L**, **R** or both. Both = a mono
   downmix to that port; L/R route just that side of the stereo mix.
 
