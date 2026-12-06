@@ -17,7 +17,8 @@
 #### Manage work
 [Projects & Export](Projects-and-Export) ·
 [Settings Reference](Settings-Reference) ·
-[Troubleshooting](Troubleshooting)
+[Troubleshooting](Troubleshooting) ·
+[Known Bugs](Known-Bugs)
 
 #### Extend
 [Writing Plugins](Writing-Plugins) ·
