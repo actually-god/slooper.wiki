@@ -2,7 +2,7 @@
 
 The current bug inventory for [slooper](https://github.com/actually-god/slooper) and the exact tests requested to close each entry. Every entry carries a stable ID (**KB-n** — IDs are permanent; a retired ID is never reused), a status, a repro, and a workaround. This page is the public face of the development board; for symptom-driven lookup see [Troubleshooting](Troubleshooting).
 
-**Last synced:** 2026-12-06 (board + GitHub snapshot — details in [Maintenance](#maintenance)).
+**Last synced:** 2026-12-07 (board + GitHub snapshot — details in [Maintenance](#maintenance)).
 
 **Status vocabulary:** `open` · `blocked-on-hardware` · `fixed-pending-release` (on `main`, not yet in a tagged release) · `wontfix` (by design) · `closed` (historical).
 
@@ -10,7 +10,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-1 · Child-track dividers invisible; v275 thickened the wrong separator
 
-**Status:** `open` — fix staged: PR #271, CI 3/3 green, awaiting merge (board card `t_804a3ae8`)
+**Status:** `fixed-pending-release` — v280, PR #271 → `main` @ `264061c` (2026-12-07); first tagged release containing it: TBD (board card `t_804a3ae8` done; the fix also has its note in the CHANGELOG `[Unreleased]` fold)
 **Symptom:** v275 (PR #266) thickened and retuned the separator *between top-level tracks* but left the dividers *between child tracks* (lanes inside one track) untouched — the original complaint. The top-track band is also heavier than pre-v275.
 **Component:** `src/ui.rs` — `TRACK_SEP` band + `COL_SEP_BAR` tones (track-block / lane-row paint).
 **Repro:** open any project with child lanes on a track — the child dividers stay nearly invisible, and the top-track separator reads heavier than before v275.
@@ -82,12 +82,12 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 | Scanned item | Why it is not in the inventory |
 | --- | --- |
-| Board card `t_0c0fffb4` (running) — end-to-end audio latency audit | Performance-measurement task, not a defect report; any defect it finds gets filed as a new card and appears here at the next sync. |
+| Board card `t_0c0fffb4` — end-to-end audio latency audit | Performance-measurement task, not a defect report. Now **done**: merged as PR #272 “v281: latency audit — measurement rig, pins, budget docs” (`3fcaa53`, 2026-12-07); the audit filed no new defect cards, so there is no inventory entry. |
 | Board card `t_90a3fe0c` (running) | This page's maintenance card. |
 | Board cards `t_2fb99c86`, `t_aaa96ee4` (archived) | Review-lane card whose parent merged (v89 sampler scrollbar); and the #179 golden re-baseline work (PR #178 merged) — tracked as KB-5. |
-| GitHub issues | **Zero open** at sync (`gh issue list --state open`, 2026-12-06). #179 closed upstream → KB-5. |
-| `CHANGELOG.md` | No known-issue notes exist (scanned 2026-12-06). |
-| All other board cards (266 done at sync) | Each fix shipped with pin tests + green CI as closing evidence; done cards are not current bugs. The inventory lists only what is not yet shipped or closed. |
+| GitHub issues + PRs | **Zero open issues, zero open PRs** at sync (`gh issue list --state open` / `gh pr list --state open`, re-verified 2026-12-07; PR #271 + #272 merged that morning). #179 closed upstream → KB-5. |
+| `CHANGELOG.md` | No known-issue notes exist (re-scanned 2026-12-07; the v278–v281 entries are fix notes under `[Unreleased]`, consistent with the fixed-pending-release statuses). |
+| All other board cards (267 other done cards at sync) | Each fix shipped with pin tests + green CI as closing evidence; done cards are not current bugs. The inventory lists only what is not yet shipped or closed. |
 
 ## Known flaky tests & host quirks
 
@@ -109,10 +109,10 @@ Verification runs that hit one of these should re-run solo/in-isolation before b
 
 The exact verification each entry needs to close, per the [host-limitation protocol](#host-limitation-protocol).
 
-### KB-1 — child-track dividers (open)
-1. Merge PR #271 (CI already 3/3 green on the PR head: Linux lib+clippy, Windows MSVC full suite, gnullvm cross-check).
-2. Visual confirmation on **both** OSes: a project with child lanes shows visibly wider child dividers, and the top-track separator is restored to its pre-v275 weight.
-3. **Who closes:** the ui-designer lane merges; this page flips to `fixed-pending-release` at the next sync, then to released at the next tag.
+### KB-1 — child-track dividers (fixed-pending-release)
+1. Merge half — **done**: PR #271 merged 2026-12-07 as `264061c` (v280); CI was 3/3 green on the PR head (Linux lib+clippy, Windows MSVC full suite, gnullvm cross-check).
+2. **Requested user-side confirmation** (same bucket as KB-3/KB-4): visual check on **both** OSes at the next tagged release (or on a current `main` build) — a project with child lanes shows visibly wider child dividers, and the top-track separator is restored to its pre-v275 hairline. Any residual behavior → new bug report.
+3. **Who closes:** this page flips KB-1 to released at the next tag together with KB-3/KB-4; the user retest rides along.
 
 ### KB-2 — BCS/vizia CLAP on real-GPU Windows (blocked-on-hardware)
 1. On a **real-GPU Windows machine** (~10 min), run `RUNBOOK-windows-real-gpu-bcs-v2.md` (card `t_1ab1e074` attachment): Option B = unzip the prebuilt `windows-asset` artifact (CI run 47420028254; re-dispatch recipe in the runbook if retention expired) — no Rust install needed.
@@ -149,7 +149,9 @@ HunterPC (the development host) is Linux-only, and its CI runners are GPU-less. 
 
 ## Maintenance
 
-**Last synced:** 2026-12-06 ~18:10 EST — board snapshot: kanban DB, all 272 cards classified (266 done / 2 archived / 2 running / 1 ready / 1 triage); GitHub snapshot: 0 open issues, PR #271 open (CI 3/3 green), baseview#380 open; `origin/main` @ `a12e860`; latest tag v0.24.0 (2026-11-25).
+**Last synced:** 2026-12-07 ~03:25 EST — board snapshot: kanban DB, all 272 cards classified (268 done / 2 archived / 1 triage = KB-2 / 1 running = this sync card); GitHub snapshot: 0 open issues, 0 open PRs (PR #271 v280 + PR #272 v281 merged 2026-12-07), baseview#380 open (0 comments); `origin/main` @ `3fcaa53`; latest tag still v0.24.0 (2026-11-25) → KB-1/KB-3/KB-4 are fixed-pending-release, first tag TBD.
+
+**Sync history:** 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed).
 
 **How this page is maintained:** the scrum-master cron `b7d226d11178` scans the board for drift every 3 hours and routes refreshes through board card `t_90a3fe0c`; the product-services worker is the sole writer of this page. Humans may also comment on that card to request a refresh — or open a [GitHub issue](https://github.com/actually-god/slooper/issues) for anything missing or stale here.
 
