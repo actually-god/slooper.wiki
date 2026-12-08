@@ -2,9 +2,9 @@
 
 The current bug inventory for [slooper](https://github.com/actually-god/slooper) and the exact tests requested to close each entry. Every entry carries a stable ID (**KB-n** — IDs are permanent; a retired ID is never reused), a status, a repro, and a workaround. This page is the public face of the development board; for symptom-driven lookup see [Troubleshooting](Troubleshooting).
 
-**Last synced:** 2026-12-07 (board + GitHub snapshot — details in [Maintenance](#maintenance)).
+**Last synced:** 2026-12-08 (board + GitHub snapshot — details in [Maintenance](#maintenance)).
 
-**Status vocabulary:** `open` · `blocked-on-hardware` · `fixed-pending-release` (on `main`, not yet in a tagged release) · `wontfix` (by design) · `closed` (historical).
+**Status vocabulary:** `open` · `partial` (part shipped on `main`, the rest tracked on board cards) · `blocked-on-hardware` · `fixed-pending-release` (on `main`, not yet in a tagged release) · `wontfix` (by design) · `closed` (historical).
 
 ## Bug inventory
 
@@ -70,6 +70,70 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 **Behavior:** the Windows crash guard installs a process-level exception filter, which by definition cannot be exercised from inside the process under test. Shipped mitigation: the `SLOOPER_CRASH_ME=panic|fault` self-test switch proves the chain end-to-end (only the Windows `self_test` acts on it; any other value is inert), and the Windows-only pins run CI-only. Recorded here so the coverage gap is not mistaken for a missing guard.
 **Component:** crash guard (W12e), pins `w12e_*` (5 of 14 `cfg(windows)`, CI-only). Reference: `docs/WINDOWS-PORT.md` § W12e self-test (~lines 1423–1430), tree `main` @ `a12e860`.
 
+### KB-9 · CLAP (JUCE) plugin editors showed a blue rectangle and never painted
+
+**Status:** `fixed-pending-release` — v287, PR #276 → `main` @ `adfaf90` (2026-12-08); first tagged release containing it: TBD (card `t_ac31c384` done)
+**Symptom:** a JUCE-based CLAP effect (e.g. CHOWTapeModel) opened its editor as a solid blue area over black and never drew the plugin UI.
+**Component:** `src/claphost.rs` — host extensions. Cause: the host answered null for `clap.timer-support` and `clap.posix-fd-support`, which JUCE editors need to paint.
+**Repro (pre-fix builds):** add a JUCE CLAP effect through the FX chain (+ plugin picker) and open its editor.
+**Workaround (pre-fix builds):** none known.
+
+### KB-10 · MIDI MONITOR title overlapped by the float / – / × buttons
+
+**Status:** `fixed-pending-release` — v284, PR #275 → `main` @ `6ea66ac` (2026-12-08); first tagged release containing it: TBD (card `t_8bd8858b` done)
+**Symptom:** on a first-boot default layout the bottom-docked MIDI MONITOR is about 97 px wide and its title ran underneath the titlebar buttons; dragging any floating window narrow did the same.
+**Component:** `src/ui.rs` — window titlebar (docked and float).
+**Repro (pre-fix builds):** fresh config, look at the docked MIDI MONITOR title.
+**Workaround (pre-fix builds):** widen the window.
+
+### KB-11 · Several plugins loaded at once: later chain rows flip to `failed`
+
+**Status:** `fixed-pending-release` — v283, PR #273 → `main` @ `9389c3a` (2026-12-07); first tagged release containing it: TBD (card `t_09d5aa4e` done)
+**Symptom:** loading four or more hosted plugins back-to-back on one track left later rows marked `failed` although the load log showed each plugin opened. Intermittent (1 hit, 3 non-repro) when filed; root-caused afterwards.
+**Component:** `src/ui.rs` — `poll_vst_opens`. Cause: the “verdict landed” flag was per track but consumed per row, so one landed row orphaned a still-loading row.
+**Repro (pre-fix builds):** `chain.pick` four plugins in quick succession on one track.
+**Workaround (pre-fix builds):** none verified; load plugins one at a time.
+
+### KB-12 · MCP `windows.open` acknowledged windows that do not exist
+
+**Status:** `fixed-pending-release` — v285, PR #274 → `main` @ `5c36606` (2026-12-08); first tagged release containing it: TBD (card `t_48258de1` done)
+**Symptom:** `windows.open {"id":"synth:N"}` on a track with no synth returned a success ack for a window that never registers, and the auto-open ack echoed a stale or foreign status line. (The reported `windows.close` returning null did not reproduce; a regression pin now locks it.)
+**Component:** MCP window tools (`docs/MCP.md` write-ack contract).
+**Repro (pre-fix builds):** call `windows.open` with `synth:N` for an unbound track and compare the ack with `windows.list`.
+**Workaround (pre-fix builds):** treat `windows.list` as the truth for what is open.
+
+### KB-13 · MASTER OUT spectrum caption collided with the 10k tick
+
+**Status:** `fixed-pending-release` — v282, PR #277 → `main` @ `1931719` (2026-12-08); first tagged release containing it: TBD (card `t_68076090` done)
+**Symptom:** the word “spectrum” on the MASTER OUT x-axis overlapped the 10k frequency tick. Cosmetic.
+**Component:** `src/ui.rs` — master spectrum axis labels.
+**Repro (pre-fix builds):** open the MASTER OUT spectrum.
+**Workaround:** none needed (visual only).
+
+### KB-14 · Importing a large rack folder froze the whole GUI (and every MCP call)
+
+**Status:** `fixed-pending-release` — v286, PR #278 → `main` @ `b5ceae7` plus v288, PR #279 → `main` @ `5e8a443` (2026-12-08); first tagged release containing them: TBD (cards `t_8fc836c2` + follow-up `t_907605f6` done)
+**Symptom:** importing a rack root with about 16,700 files indexed the tree on the UI thread: the GUI stalled for seconds and MCP calls failed with `-32002` (UI-thread timeout). The first fix (v286) moved the import scan to a worker thread; the follow-up (v288) did the same for the in-app file-write rescans that still walked the rack inline.
+**Component:** rack indexing / rescan (`src/ui.rs` and the rack index lane).
+**Repro (pre-fix builds):** import a folder with 10k+ files into the rack, or write a file into a large rack, and watch the GUI.
+**Workaround (pre-fix builds):** import smaller sub-folders.
+
+### KB-15 · MCP `chain.pick` returned `not_found` on a fresh boot
+
+**Status:** `fixed-pending-release` — v289, PR #281 → `main` @ `de302a9` (2026-12-08); first tagged release containing it: TBD (card `t_8174c3d6` done)
+**Symptom:** an MCP client that booted slooper and called `chain.pick` got `not_found` for an installed plugin: the plugin scan only started once the MIXER CHAIN window was opened. Now `chain.catalog` / `chain.pick` start the scan themselves, `chain.pick` answers a retryable `busy` while it runs, and `not_found` is returned only after the scan has landed.
+**Component:** MCP `chain.catalog` / `chain.pick`.
+**Repro (pre-fix builds):** boot slooper with MCP on, call `chain.pick` before opening any chain window.
+**Workaround (pre-fix builds):** open the chain window first (`windows.open {"id":"chain:1"}`).
+
+### KB-16 · MCP surface cannot yet drive every hand-only feature
+
+**Status:** `partial` — slice 1 shipped: v290, PR #282 → `main` @ `737f4c0` (2026-12-08; `transport.*` + `project.*`, 50 tools); remaining slices are open feature cards: `t_45065e92` (slice 2: mixer solo / mute / record-arm), `t_2775f909` (slice 3: arrangement clips and track add/remove/rename), `t_48c356ad` (slice 4: export/render, automation lanes, MIDI-bindings table)
+**Symptom:** agents could not play, seek, save or load a project, edit arrangement clips, or toggle solo/mute/arm over MCP. Play/seek/save/load now work; the rest of that list is still hand-only (`docs/MCP.md` lists what is hand-only).
+**Component:** MCP tool surface (`docs/MCP.md`).
+**Repro:** call `tools/list` and compare with the GUI.
+**Workaround:** do those actions by hand in the app.
+
 ## Known limitations & design decisions (not bugs)
 
 | Item | Source | Why it is not a bug |
@@ -84,10 +148,14 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 | --- | --- |
 | Board card `t_0c0fffb4` — end-to-end audio latency audit | Performance-measurement task, not a defect report. Now **done**: merged as PR #272 “v281: latency audit — measurement rig, pins, budget docs” (`3fcaa53`, 2026-12-07); the audit filed no new defect cards, so there is no inventory entry. |
 | Board card `t_90a3fe0c` (running) | This page's maintenance card. |
+| Board card `t_71aeed6d` — SWEEP-USER full functionality sweep (done) | The test pass that *found* KB-9 … KB-15; each finding is its own inventory entry. |
+| Board cards `t_366a7630`, `t_01ccae82`, `t_081378bb` (done) | Documentation refresh cards (wiki core pages, wiki workflow pages, repo docs); no defect content. |
+| Board card `t_2c3ed81c` (ready) — in-app copy freshness sweep | Documentation task, not a defect report. |
+| Board card `t_1ab1e074` (triage) | The hardware-gated BCS/vizia verification — tracked as KB-2. |
 | Board cards `t_2fb99c86`, `t_aaa96ee4` (archived) | Review-lane card whose parent merged (v89 sampler scrollbar); and the #179 golden re-baseline work (PR #178 merged) — tracked as KB-5. |
-| GitHub issues + PRs | **Zero open issues, zero open PRs** at sync (`gh issue list --state open` / `gh pr list --state open`, re-verified 2026-12-07; PR #271 + #272 merged that morning). #179 closed upstream → KB-5. |
-| `CHANGELOG.md` | No known-issue notes exist (re-scanned 2026-12-07; the v278–v281 entries are fix notes under `[Unreleased]`, consistent with the fixed-pending-release statuses). |
-| All other board cards (267 other done cards at sync) | Each fix shipped with pin tests + green CI as closing evidence; done cards are not current bugs. The inventory lists only what is not yet shipped or closed. |
+| GitHub issues + PRs | **Zero open issues, zero open PRs** at sync (`gh issue list --state open` / `gh pr list --state open`, re-verified 2026-12-08; PRs #273–#282 all merged). #179 closed upstream → KB-5. |
+| `CHANGELOG.md` | No known-issue notes exist (re-scanned 2026-12-08; the v278–v290 entries are fix and feature notes under `[Unreleased]`, consistent with the fixed-pending-release statuses). |
+| All other board cards (268 other done cards at sync) | Each fix shipped with pin tests + green CI as closing evidence; done cards are not current bugs. The inventory lists only what is not yet shipped or closed. |
 
 ## Known flaky tests & host quirks
 
@@ -125,6 +193,20 @@ The exact verification each entry needs to close, per the [host-limitation proto
 - Closing tests already satisfied: v279/v278 pin sets + CI 3/3 including the Windows-native full suite, on both merge commits.
 - **Requested user-side confirmation:** retest after the next tagged release (or on a current `main` build): the wheel scrolls the docked mixer, and the spectrum resolves low frequencies without grouped bars. Any residual behavior → new bug report. This page flips to released at the next tag.
 
+### KB-9 … KB-15 — sweep-era fixes (fixed-pending-release)
+Closing evidence already on `main`: each fix merged with its own `vNNN_` pin set (sabotage-proved where noted on the card) and CI 3/3 green, including the Windows-native full suite (1914/0 at v283 up to 1938/0 at v289). Requested user-side confirmation at the next tagged release (or on a current `main` build), on **both** OSes unless noted:
+- **KB-9:** add a JUCE CLAP effect (e.g. CHOWTapeModel) to an FX chain and open its editor — the plugin UI paints (no blue block). **Windows confirmation is requested** (the fix is covered by a Linux pixel-census pin and the Windows-native suite, not by a real Windows desktop check).
+- **KB-10:** fresh config — the docked MIDI MONITOR title ends in “…” before the buttons; drag a float window narrow and the same holds.
+- **KB-11:** load four or more plugins back-to-back on one track — every row ends `ready`.
+- **KB-12:** over MCP, `windows.open {"id":"synth:N"}` on an unbound track returns a typed `not_found`, not a success ack.
+- **KB-13:** MASTER OUT x-axis — the “spectrum” caption does not overlap the 10k tick.
+- **KB-14:** import a 10k+ file folder into the rack — the GUI stays responsive; an MCP `assets.list` right after the import answers instead of `-32002`; then write a file into the large rack and check again.
+- **KB-15:** boot with MCP on, call `chain.pick` immediately — it returns `busy` while scanning, then resolves; `not_found` only for plugins that are not installed.
+- **Who closes:** this page flips these entries to released at the next tag; any residual behavior becomes a new KB entry.
+
+### KB-16 — MCP surface (partial)
+- Slice 1 is covered by the v290 pins and CI (Windows-native full suite 1951/0). Slices 2–4 close when their cards (`t_45065e92`, `t_2775f909`, `t_48c356ad`) merge; each needs its own pins. No hardware-gated test is involved.
+
 ### KB-5 — README golden drift (closed)
 - Already satisfied: `cargo test v159_readme_human_header_immutable` green on `main`. No action pending.
 
@@ -149,9 +231,9 @@ HunterPC (the development host) is Linux-only, and its CI runners are GPU-less. 
 
 ## Maintenance
 
-**Last synced:** 2026-12-07 ~03:25 EST — board snapshot: kanban DB, all 272 cards classified (268 done / 2 archived / 1 triage = KB-2 / 1 running = this sync card); GitHub snapshot: 0 open issues, 0 open PRs (PR #271 v280 + PR #272 v281 merged 2026-12-07), baseview#380 open (0 comments); `origin/main` @ `3fcaa53`; latest tag still v0.24.0 (2026-11-25) → KB-1/KB-3/KB-4 are fixed-pending-release, first tag TBD.
+**Last synced:** 2026-12-08 ~12:20 EST — board snapshot: kanban DB, 289 cards (281 done / 2 archived / 3 ready / 1 blocked / 1 triage = KB-2 / 1 running = this sync card); every defect card is done or tracked as KB-2/KB-16; GitHub snapshot: 0 open issues, 0 open PRs (PRs #269–#282 merged), baseview#380 open (0 comments); `origin/main` @ `737f4c0`; latest tag still v0.24.0 (2026-11-25) → KB-1, KB-3, KB-4 and KB-9 … KB-15 are fixed-pending-release, first tag TBD.
 
-**Sync history:** 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed).
+**Sync history:** 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed); 2026-12-08 ~12:20 EST resync per the 12-08 03:00/06:00/09:00 scans (sweep-era findings KB-9 … KB-15 added as fixed-pending-release; KB-16 added as `partial`; completeness table extended; stamps refreshed).
 
 **How this page is maintained:** the scrum-master cron `b7d226d11178` scans the board for drift every 3 hours and routes refreshes through board card `t_90a3fe0c`; the product-services worker is the sole writer of this page. Humans may also comment on that card to request a refresh — or open a [GitHub issue](https://github.com/actually-god/slooper/issues) for anything missing or stale here.
 
