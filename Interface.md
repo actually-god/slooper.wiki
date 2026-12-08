@@ -28,7 +28,7 @@ checkmark:
 | **Synth / synth sliders** (per track) | the strip's **♪** picker | the bound instrument's parameters |
 | **Plugin parameters / editor** | a chain slot | the plugin's own window (VST3/CLAP editors, or the automatic parameter window as the honest fallback) |
 | **Drum machine** | Windows menu | pad grid + velocity grid, kit bar, per-pad sound import |
-| **Sampler map** | the sampler's own window | key map, root notes, crossfade curves, per-sample loop controls |
+| **Sampler key map** | inside the track's **synth** window (the map is part of the sampler's own GUI) | spread up to 64 rack samples across the keyboard, root keys, chromatic or split modes, crossfade curves, per-sample loop controls |
 | **Piano roll** | grid toolbar **♫** | note editor + velocity lane + per-note pitch curves |
 | **Automation** | grid toolbar **✎** | curve editor and the per-project value-bindings rack |
 | **Edit sample** | rack / clip right-click → **Edit sample** | reverse, ping-pong, fades, pitch, bend, time stretch, loop + attack skip + tail cut + seam curve |
