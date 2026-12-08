@@ -10,9 +10,12 @@
 #### Make music
 [Recording](Recording) ·
 [Tracks & Synths](Tracks-and-Synths) ·
+[Sampler](Sampler) ·
 [Piano Roll & MIDI](Piano-Roll-and-MIDI) ·
+[Tuning & Pitch](Tuning-and-Pitch) ·
 [Effects & Plugins](Effects-and-Plugins) ·
-[Mixer & Master Out](Mixer-and-Master-Out)
+[Mixer & Master Out](Mixer-and-Master-Out) ·
+[Routing & Sidechain](Routing-and-Sidechain)
 
 #### Manage work
 [Projects & Export](Projects-and-Export) ·

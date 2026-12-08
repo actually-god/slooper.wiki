@@ -9,10 +9,10 @@ The grid toolbar's **♫ Piano roll** opens a full-window note editor.
   rack) selected, the roll opens **that** for editing (double-clicking
   a MIDI clip on the timeline does the same, and re-clicking the
   toolbar button re-targets an already-open roll to the current
-  selection) — save overwrites
-  the asset in place and every clip using it updates live. With nothing
-  selected it starts a fresh pattern; **save** writes a new `roll.mid`
-  into your primary folder and places a clip at the playhead.
+  selection) — save overwrites the asset in place and every clip using
+  it updates live. With nothing selected it starts a fresh pattern;
+  **save** writes a new `roll.mid` into your primary folder and places a
+  clip at the playhead.
 - **Drawing:** click on the snap grid to place; drag a note body to
   move; grab its **edges** to resize (same arm-on-press feel as clips);
   marquee-select; `Ctrl/Shift`-click for groups; `Ctrl+A/C/V`, `Delete`.
@@ -20,20 +20,9 @@ The grid toolbar's **♫ Piano roll** opens a full-window note editor.
   into another track's roll, at the playhead (the empty-canvas
   right-click menu carries *Copy notes* / *Paste at playhead*).
   Right-click a note — or a selection — for the **length menu**:
-  whole … 1/64 across dotted and triplet columns, plus double/halve
-  and delete. The roll's toolbar carries its own **snap** checkbox +
+  whole … 1/64 across dotted and triplet columns, plus double/halve and
+  delete. The roll's toolbar carries its own **snap** checkbox +
   subdivision, editing the same grid the timeline uses.
-- **Pitch curves & velocity:** each note carries its own **pitch
-  curve**, drawn right on the note body — **Z+drag** paints a freehand
-  curve (release over another note and the slide lands on its pitch,
-  808-style); selecting a note reveals draggable **control points**
-  (Shift snaps time, Ctrl snaps 100-cent steps); **Alt+Z** warps the
-  whole curve; **Shift+right-click** clears just the curve. Up to 16
-  points per note, ±2 octaves, smooth between them — and every edit
-  bakes and re-auditions while you draw. The old separate **glide
-  lane** is retired: it shows only for legacy projects whose bends
-  lived in gaps. The **velocity lane** shows per-note velocity as
-  bars; drag anywhere on a bar to set it (group-aware).
 - **Toolbar:** −bar/+bar pattern length, one-click **quantize** (onto
   the current quantize subdivision), preview, clear, save. The status
   shows `notes · bars · bpm` — the tempo **is** the metronome's: change
@@ -52,36 +41,106 @@ MIDI clips show their notes right on the timeline; select one and the
 property row gives per-clip **gain**, **fades**, length, and **✂ split**
 (`S`) at the playhead.
 
+## Pitch curves on the notes
+
+Every note can carry its own **pitch curve**, drawn right **on the note
+body** — there is no separate lane to discover. A curved note renders
+**deformed along its curve**, and unselected curved notes hint their
+editable dots faintly.
+
+- **Draw:** hold **Z** and drag across the note. The stroke becomes the
+  curve — along the note's length in time, cents off the note's row in
+  height. Release the stroke over **another note** and the slide lands on
+  that note's pitch (808-style note-to-note slide in one gesture).
+- **Draw mode** (the **draw mode:** row at the top of the roll) decides
+  how a stroke commits:
+  - **continuous** (default) — a **smart fit**: the fewest curve points
+    that stay within 4 cents of your stroke, each carrying its best-fit
+    curvature;
+  - **simple** — exactly **one** curve point: the stroke becomes a single
+    segment from the start to one bend endpoint, whatever its wobble.
+
+  The choice persists with your settings, and switching it never touches
+  curves you already drew.
+- **Edit:** select the note and its **control points** appear as dots
+  (up to 16 per note). Drag a dot — **Shift** snaps its time, **Ctrl**
+  snaps its pitch to 100-cent steps; grabbing a dot on an unselected
+  note selects *and* grabs in one press. **Alt+Z** + drag warps the whole
+  curve. A grabbed dot pops up a **curve type** selector (straight /
+  settle / rush) at the window's bottom, and the **wheel over the dot**
+  bends its curvature ±0.1 per notch — the same law as the automation
+  editor's nodes.
+- **Clear:** **Shift+right-click** clears just the curve and keeps the
+  note (the note's right-click menu offers the same).
+- **You hear what you drew:** every commit re-auditions the note once
+  through the track's synth + chain. The curve travels with the note on
+  move / clone / resize, and feeds playback, the roll preview, MIDI
+  export and every instrument kind — script synths, VSTi and CLAP.
+- **Readable axis:** the trail paints at a constant cents-per-pixel, the
+  status line names the live pitch (and cents) while you draw, and
+  curves reach ±24 semitones. Details, the microtonal labels and the
+  **bend-range auto-raise** are on [Tuning & Pitch](Tuning-and-Pitch).
+
+The old separate **glide lane** is retired: it shows only for legacy
+projects whose bends were drawn in gaps with no owning note.
+
+## The velocity lane
+
+The strip along the bottom of the roll mirrors every note as a **bar**
+(height = velocity); drag a bar to set it (group-aware), and selected
+notes cap in amber. The lane is built to be read at a glance:
+
+- bars **fade with their own value** — a soft 20 reads clearly dimmer
+  than a hot 120 — and each wears a bright **hairline cap** exactly on
+  its velocity pixel, so the value you drag is the value you see;
+- faint **ppp / mf / fff** reference lines mark dynamic targets, over a
+  darker field with its own step/beat/bar grid ticks and a baseline;
+- **hovering** a bar draws a guide line and shows its exact number
+  (`vel 84 · drag to set`).
+
+The bars always map the **full 0–127** range onto the lane. The lane's
+**height** is yours to scale: drag the seam at its top edge to give the
+bars more or less room — the height persists with your settings.
+
 ## MIDI input & the monitor
 
 slooper exposes an input port (**Linux:** `slooper:midi_in` on JACK —
 connect your hardware through your audio tool of choice;
 **Windows:** the MIDI device is picked in **☰ settings → MIDI INPUTS**,
 hot-plug aware). The bottom panel is a **live monitor** of every parsed
-event — check it first when a controller "isn't working".
+event — check it first when a controller "isn't working". With a
+non-12 tuning the monitor's note echoes use the EDO labels too.
 
 ## Binding actions to your controller
 
 **Settings → MIDI + KEYBOARD BINDINGS** (search `bindings`): click an
 action's cell (it turns blue, *listening…*) and send a **Note On/Off,
-CC, or Program Change** — the first matching message binds.
-Velocity/CC value is ignored for trigger actions. `Esc` cancels, `Del`
-clears. **Reset to Defaults** (asks first) restores every shortcut **and**
-clears the app-global MIDI bindings and knob calibrations — the
-per-project bindings in the **MIDI bindings** window are untouched.
+CC, or Program Change** — the first matching message binds. Velocity/CC
+value is ignored for trigger actions. `Esc` cancels, `Del` clears.
+**Reset to Defaults** (asks first) restores every shortcut **and** clears
+the app-global MIDI bindings and knob calibrations — the per-project
+bindings in the **MIDI bindings** window are untouched.
 
-Bindable: per-track **record / MREC / clear / play-gate** (×16), track
-select 1–16 + next/prev, **play all / stop all**, **export**,
-**metronome**, and per-track **volume / gain / pan (knob)** — knobs read
-the raw 0–127 and support a three-step **axis calibration** wizard (lock
-min, lock max; reversed travel auto-inverts).
+The app-global rows are triggers:
 
-Separately, a dockable **MIDI bindings window** (tick it in the Windows
-menu or Settings → GUI) maps controller knobs and buttons onto
-**project values** — a hardware fader → track volume, a pad → mute.
-Pick the target with **bind to →** (searchable), hit **learn**, and each
-bound row carries **relearn** and **✕** to unbind. These save with the
-project (details: [Tracks & Synths](Tracks-and-Synths) / automation).
+- the **global** group — record / clear / play (selected track), **play
+  all / stop all**, **export**, **metronome**, select **next/prev**, go
+  to **start/end**, and **master volume** (the one standard knob that
+  binds here);
+- a **per-track transport** group: pick a track in the **Track** combo
+  (1 up to your track count — **up to 128**) and bind its **select**,
+  **record loop / MREC**, **clear** and **play gate** rows;
+- an **editing** group — split, duplicate, merge, select all, delete,
+  copy, cut, paste, command palette, mix page, loop, snap.
+
+Per-track **volume / gain / pan** knobs no longer have Settings rows:
+bind them — and anything else with a value, such as **track solo**, mute
+or a synth/plugin parameter — in the dockable **MIDI bindings window**
+(tick it in the Windows menu or Settings → GUI). Pick the target with
+**bind to →** (searchable), hit **learn**, and each bound row carries
+**relearn** and **✕**; knobs read the raw 0–127 and support a
+three-step **axis calibration** wizard (lock min, lock max; reversed
+travel auto-inverts). These bindings save with the project.
 
 Messages that are **not bound to anything** are exactly the ones
 [MREC](Recording#midi-takes--mrec) records — so your transport buttons
@@ -95,21 +154,22 @@ their own channel/voice — what LinnStrument / SEABOARD / KeyStep-37-in-MPE
 send per note group. MIDI takes record both lanes (14-bit bends,
 per-note pressure), playback replays them, and hosted plugins react per
 channel — VST2/VST3 **and** CLAP. Built-in and scripted instruments
-answer too: GLIDE-lane bends reach them over the script ABI, and so
-does per-note pressure — the whole bundled set reacts (the drums
-choke, brighten or raise head tension by pad class; granular thickens
-and brightens its cloud). Off by default — plain single-channel
-setups are byte-identical to before.
+answer too: pitch bends reach them over the script ABI (a full wheel
+deflection is ±12 semitones, and held notes follow the line), and so does
+per-note pressure — the bundled set reacts (the drums choke, brighten or
+raise head tension by pad class; granular thickens and brightens its
+cloud). Off by default — plain single-channel setups are byte-identical
+to before. Writing a synth that listens: [Writing Plugins](Writing-Plugins).
 
 ## Bend range (hosted instruments)
 
-Glide curves and wheel bends are drawn in **semitones**, but each
-instrument track carries a **bend range** setting (PARAMETERS window;
-default ±2 st, `0` disables bend, saved with the project). slooper
-programs the plugin with the standard MIDI pitch-bend-sensitivity
-message (RPN 0) and rescales the wheel to match, so a written 7-semitone
-glide hears exactly 7 semitones on every plugin — deeper bends simply
-need a wider range.
+Pitch curves and wheel bends are written in **semitones**, but each
+instrument track carries a **bend range** (PARAMETERS window; default
+±2 st, `0` disables bend, saved with the project). slooper programs the
+plugin with the standard pitch-bend-sensitivity message (RPN 0) and
+rescales the wheel to match, so a written 7-semitone glide hears exactly
+7 semitones on every plugin. A curve drawn deeper than the range
+**auto-raises** it — see [Tuning & Pitch](Tuning-and-Pitch).
 
 ## Keyboard defaults
 
@@ -120,7 +180,7 @@ while typing in a text box, and auto-repeat never re-triggers.
 | --- | --- |
 | `Space` | play/stop everything (holds position) |
 | `R` / `C` / `E` / `M` | record / clear / export / metronome |
-| `1`–`4` | select track (5–16 bindable) |
+| `1`–`4` | select track 1–4 (any track up to 128 is bindable) |
 | `Home` / `End` | playhead to selection start / end (loop / project when nothing is selected) |
 | `Ctrl+S` / `Ctrl+Shift+S` | save / save-as |
 | `Ctrl+A` `Ctrl+C` `Ctrl+V` `Ctrl+D` | select all / copy / paste / duplicate |
@@ -128,5 +188,34 @@ while typing in a text box, and auto-repeat never re-triggers.
 | `S` | split at playhead |
 | `Delete` | remove selected clips |
 | `Ctrl+K` | command palette |
-| `F9` | toggle the MIX page |
-| `p` / `l` (on a strip) | preview-bounce / loop-record arming |
+| `F9` | toggle the MIX page (rebindable) |
+
+<!--
+Evidence (maintainer-facing; GitHub strips HTML comments from the render).
+Audited against origin/main 1931719. Core card flagged "select 1-16" here.
+- Track-select range: per-track combo loops 0..app.n_tracks src/ui.rs:39518-39536
+  (Select/RecLoop/ClearLoop/PlayLoop/MidiRec rows); defaults 1-4 on keys
+  SHORTCUT_DEFAULTS src/ui.rs:693-720 (a[4..7]=Num1..Num4). The old "(x16)"
+  and "1-16" claims removed.
+- Global rows: SETTINGS_GLOBAL_ROWS src/ui.rs:40110 (RecSelected ClearSelected
+  PlaySelected PlayAll StopAll Export Metronome SelectNext SelectPrev GotoStart
+  GotoEnd + VolMaster). VolMaster = only continuous action: src/midi.rs enum doc.
+  Knob trio gone: v255 comment src/midi.rs:417-428; CHANGELOG [Unreleased]
+  "Deprecated key/MIDI bindings swept out of the settings".
+- F9 rebindable: src/ui.rs:39455 comment ("v68 kept F9 a fixed key; v210 added a
+  rebindable MIX PAGE row"); the Ctrl+/-/0 zoom keys + Ctrl+S/C/V stay fixed.
+  docs/USAGE.md "F9 is fixed" is stale (docs-repo card t_081378bb).
+- Draw mode: src/ui.rs:15325-15355 ("draw mode:" row at the top config row;
+  continuous = smart-fit within 4 cents, simple = ONE curve point), Config
+  nb_draw_mode (0 continuous/1 simple) src/ui.rs:2239; switching never touches
+  stored curves: docs/SAMPLER-PITCH.md "Draw modes (v268; MOVED by v273)".
+- Deformed bar, faint dots, grab-in-one-press, auto-raise: CHANGELOG
+  [Unreleased] "The note bar itself bends".
+- Velocity lane: CHANGELOG [Unreleased] "The velocity lane under the piano roll
+  got a readability pass" (faded bars, hairline caps, ppp/mf/fff lines
+  src/ui.rs:16171 (21/85/121), hover "vel {} · drag to set" :16555); lane
+  height user geometry vel_lane_h clamp VEL_LANE_MIN_H..MAX_H src/ui.rs:1159,
+  :7156; full 0-127 mapping: docs/USAGE.md "Velocity lane".
+- MPE script-bend wording: synths/synth_api.rs:289-291 (+-12 st), poly_at :46;
+  the "GLIDE-lane" phrasing removed (lane retired).
+-->
