@@ -25,6 +25,7 @@
 
 #### Extend
 [Writing Plugins](Writing-Plugins) ·
+[Custom Themes](Custom-Themes) ·
 [Building from Source](Building-from-Source) ·
 [Agent Automation](Agent-Automation)
 

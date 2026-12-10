@@ -13,7 +13,8 @@ ends with a version footer, not a setting.
 | **visible panels** | asset rack · mixer dock · **mixer follows tracks** · MIDI monitor · MIDI bindings · master out · drum machine — untick to hide a panel for a cleaner window |
 | **smooth spectrum line** | MASTER OUT trace: off (default) draws equal-width bars, on draws one continuous smoothed curve through the same data |
 | **dock all windows / float all windows / reset window layout** | the same trio the Windows menu carries |
-| **theme** | light / dark |
+| **theme** | light / dark — the *built-in* variant |
+| **ui theme** | the active custom theme (`built-in` + every `<id>.theme.jsonc` found in the themes folder), with a **reload** button and a **theme issues** list — [Custom Themes](Custom-Themes) |
 | **latency (ms)** | each fresh take discards its first N ms (interface round-trip); **Apply** sends the offset to the engine |
 
 ## MONITORING
