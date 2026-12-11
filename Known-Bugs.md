@@ -2,7 +2,7 @@
 
 The current bug inventory for [slooper](https://github.com/actually-god/slooper) and the exact tests requested to close each entry. Every entry carries a stable ID (**KB-n** — IDs are permanent; a retired ID is never reused), a status, a repro, and a workaround. This page is the public face of the development board; for symptom-driven lookup see [Troubleshooting](Troubleshooting).
 
-**Last synced:** 2026-12-10 (board + GitHub snapshot — details in [Maintenance](#maintenance)).
+**Last synced:** 2026-12-11 (board + GitHub snapshot — details in [Maintenance](#maintenance)).
 
 **Status vocabulary:** `open` · `partial` (part shipped, the rest tracked on board cards) · `blocked-on-hardware` · `fixed-pending-release` (merged to the integration branch — `staging` since 2026-12-08, `main` before that — not yet in a tagged release) · `wontfix` (by design) · `closed` (historical).
 
@@ -150,14 +150,16 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 **Component:** `src/audio/mod.rs` (`note_curve_events`) + the hosted-VST bend path.
 **Repro (pre-fix builds):** play a curve-bent note on a hosted VST instrument — frame rate dips around the bend and the pitch lands on the wrong note.
 **Workaround (pre-fix builds):** use the native sampler for curve bends, or flatten the curve.
+**Re-report (2026-12-11, card `t_497ae33c` done):** the user reported that bends from the piano roll still were not reaching hosted plugins. v297's dedup did not cover the unadopted-range epoch — the host re-announced the bend range on every curve event of the first block after each plugin load, multiplying a dense drawn-curve stream ~7× and overflowing the per-block event pool, which silently ate the bends themselves. Completed by v333, PR #333 → `staging` @ `91d18b4` (2026-12-11); tracked as KB-38.
 
-### KB-19 · Master spectrum: update rate / jitter depends on frequency — low frequencies still respond slowly
+### KB-19 · Master spectrum: update rate / jitter depends on frequency — low frequencies responded slowly
 
-**Status:** `partial` — the update-rate half shipped: v294, PR #288 → `staging` @ `9d2d278` (2026-12-08; a power-domain EMA gives every band a uniform update rate, card `t_6975b887` done); the low-frequency response half is OPEN: card `t_3538b47b` (running; user re-report 2026-12-10). First tagged release containing the shipped half: TBD.
-**Symptom:** the spectrum's update rate and jitter depended on frequency — lows lagged ~0.7 s and looked near-frozen frame-to-frame, highs jittered (independent short-window periodograms). v294 unified the update rate, but the deep-band integration windows (0.68–1.37 s) were left in place, so low frequencies still respond visibly slower than highs — the user's original complaint persists in that half.
+**Status:** `fixed-pending-release` — both halves shipped: the update-rate half v294, PR #288 → `staging` @ `9d2d278` (2026-12-08; a power-domain EMA gives every band a uniform update rate, card `t_6975b887` done); the low-frequency-response half v326, PR #325 → `staging` @ `16ced39` (2026-12-11; deep-band integration retuned, card `t_3538b47b` done; user re-report 2026-12-10). First tagged release containing them: TBD.
+**Symptom:** the spectrum's update rate and jitter depended on frequency — lows lagged ~0.7 s and looked near-frozen frame-to-frame, highs jittered (independent short-window periodograms). v294 unified the update rate, but the deep-band integration windows (0.68–1.37 s) were left in place, so low frequencies still responded visibly slower than highs. v326 retuned the deep band: bass bursts now surface in ~0.5 s instead of ~1.4 s.
 **Component:** master spectrum capture — per-band window bank + integration time constants.
-**Repro:** open the MASTER OUT spectrum over a bass-heavy mix — low-band content responds to changes slower than the high bands.
-**Workaround:** none.
+**Repro (pre-fix builds):** open the MASTER OUT spectrum over a bass-heavy mix — low-band content responds to changes slower than the high bands.
+**Workaround (pre-fix builds):** none.
+**Note:** v326's trade-off is bounded and pinned: the spectrum's bottom quarter is slightly coarser in frequency (plateau floor 115 → 230 Hz); the two-tone separation and provenance guarantees were verified intact.
 
 ### KB-20 · Piano-roll "quantize" floored notes to the grid instead of snapping
 
@@ -263,13 +265,13 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 **Repro (pre-fix builds):** a host whose sound cards are profile-off (common after a WirePlumber profile change) — open INPUTS/OUTPUTS.
 **Workaround (pre-fix builds):** re-enable the card profile at the system level. v322 adds a dummy-only banner + an "N disabled devices hidden" row with per-card Enable, so the state is honest and recoverable in-app.
 
-### KB-33 · Master-spectrum analysis tools: hold-click readout + peak-keep gaps (audit open)
+### KB-33 · Master-spectrum analysis tools: hold-click readout + peak-keep gaps (audit done)
 
-**Status:** `open` — card `t_9e97f5cb` (bug-fixer; blocked at sync time, newly releaseable — its freeze dependency `t_edcb0e30`/KB-31 is done). User report 2026-12-10: "analysis tools either don't work, are buggy, aren't present (no toggle for displaying permanent peak, etc), or also cause freezing."
-**Symptom:** the hold-left-click frequency+level readout and peak-hold behavior (shipped by `t_b79d33a3` / v276) have gaps and defects; there is no visible toggle for a permanent-peak display; some tool interactions freeze the display (the freeze half is tracked/fixed under KB-31).
-**Component:** master spectrum inspect tools (hold-click readout, peak hold/keep).
-**Repro:** hold-left-click on the spectrum; look for a keep-peaks toggle; exercise the tools during playback.
-**Workaround:** none yet; the audit will scope the fix.
+**Status:** `fixed-pending-release` — audit + fix shipped: v328, PR #327 → `staging` @ `6560b14` (2026-12-11; card `t_9e97f5cb` done), plus the audit's frame-cost follow-up v329, PR #328 → `staging` @ `9ed2022` (card `t_b8e71eeb` done). First tagged release containing them: TBD. User report 2026-12-10: "analysis tools either don't work, are buggy, aren't present (no toggle for displaying permanent peak, etc), or also cause freezing."
+**Symptom:** the audit (live captures, both themes, production pump) verdict: the hold-click frequency+level readout works; the peak-hold trace works but was undiscoverable — its only affordance was a bare "pk" glyph, there was no labelled keep-peaks toggle and no one-click clear; LINE-mode drawing was a frame-eater (1023 bezier shapes per curve per frame). The freeze half of the report was already fixed under KB-31 / v324.
+**Component:** master spectrum inspect tools (hold-click readout, peak hold/keep, trace-row controls).
+**Repro (pre-fix builds):** hold-left-click on the spectrum; look for a keep-peaks toggle; exercise the tools during playback.
+**Workaround (pre-fix builds):** none. v328 adds a labelled keep-peaks checkbox + a one-click clear button (clear wipes the held peaks without disarming hold) and retires the bare "pk" glyph; v329 batches LINE-mode curves into one mesh per curve.
 
 ### KB-34 · Window headbar: pressing a tab or header control flashed the blue dock preview
 
@@ -295,6 +297,22 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 **Repro (pre-fix builds):** open Settings — the version row reads "v130" / a frozen dev-chain number on any current build.
 **Workaround (pre-fix builds):** judge freshness from the build stamp / release page, not the dev-chain row. v325 retires the frozen row; the build-stamp base carries the truth.
 
+### KB-37 · Piano synth: above D6 the default piano jumped multiple octaves up
+
+**Status:** `fixed-pending-release` — v332, PR #330 → `staging` @ `feb1ab5` (2026-12-11); first tagged release containing it: TBD (card `t_a4500f4a` done; user report 2026-12-11)
+**Symptom:** user report, verbatim: "Above D6, the default piano synth suddenly jumps multiple octaves up incorrectly." Every key above D6 on the built-in piano synth sounded ~4.6 octaves sharp. Root cause: the soundfont builder measured the top-zone sample's natural pitch with a candidate range that stopped below the sample's true fundamental, locked onto a noise component, and stored the wrong pitch; the player's rate law then transposed every high key from that wrong value.
+**Component:** `synths/piano.rs` sample-blob pitch data + `tools/build_piano.py` measurement.
+**Repro (pre-fix builds):** play any key above D6 (e.g. F6, C7, C8) on a track bound to the default piano synth — the pitch jumps multiple octaves up; keys at or below D6 are unaffected.
+**Workaround (pre-fix builds):** none; stay at or below D6, or use another instrument.
+
+### KB-38 · Pitch bend from the piano roll not reaching hosted plugins (re-report of KB-18)
+
+**Status:** `fixed-pending-release` — v333, PR #333 → `staging` @ `91d18b4` (2026-12-11); first tagged release containing it: TBD (card `t_497ae33c` done; user re-report 2026-12-11 of the KB-18 family)
+**Symptom:** user re-report, verbatim (typo kept): "for some reason, pitch bend MIDI commands specifically aren't being sent to plugins and/or receieved properly; initial guess is it's caused by recent changes to pitch bend logic in the piano roll." KB-18's v297 fix was incomplete: on the first block after each plugin load the host re-announced the bend range on EVERY curve event, multiplying a dense drawn-curve stream ~7× and overflowing the per-block event pool — the overflow silently ate the bends themselves (and anything after them in the block). A float-rounding defect also announced one semitone too much range for integer-boundary curves.
+**Component:** `src/vsthost.rs` bend-range mirror (RPN0 announce) + the hosted-plugin per-block event queues.
+**Repro (pre-fix builds):** with a freshly loaded hosted instrument, draw a steep pitch curve (or a glide) on a note and play — the plugin receives little or no bend.
+**Workaround (pre-fix builds):** none verified.
+
 ## Known limitations & design decisions (not bugs)
 
 | Item | Source | Why it is not a bug |
@@ -317,12 +335,12 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 | Board cards `t_2fb99c86`, `t_aaa96ee4` (archived) | Review-lane card whose parent merged (v89 sampler scrollbar); and the #179 golden re-baseline work (PR #178 merged) — tracked as KB-5. |
 | Board cards `t_0b753966` / `t_f90cff4d` / `t_fdd2a34f` / `t_2e04a33a` / `t_f71d844f` / `t_1d2e9636` (THEME-1 … THEME-6, done) | The custom-theme feature series (design → engine → chrome wiring → bundled "minimal" example → authoring docs → T4 element/skin design); feature work, not defect reports — its theme DEFECTS are KB-27 … KB-30. |
 | Board cards `t_4b38360f` (movable playback bar, v296 PR #290), `t_3cb0674a` (dock corner priority, v299 PR #294), `t_d39f0571` / `t_e8ac217a` / `t_96fc12ea` / `t_d73a6666` (inter-instance routing graph: design, Linux detection, window+button, Windows adaptation — v298/v301/v318) (done) | Feature requests from the 2026-12-08 user batch, all shipped; not defect reports. |
-| Board cards `t_ef7c20a4` (running) + `t_61687f01`, `t_d06cda58`, `t_a4c0609e`, `t_5c1e5f9c`, `t_76bb6854`, `t_943c0c14`, `t_1403f4be`, `t_4fd7b076`, `t_17b1db96` (blocked) — the 2026-12-10 user batch's FEATURE requests (interactable scaling on track resize, track-color prominence, modifier-key cursors, F9 mixer-window flip, per-dock geometry memory, 24-EDO font pack, THEME-7 engine, "analog" theme + patch wires, docs sweep) | Feature work, not defect reports — they stay on the board as open cards (1 running, 9 blocked at sync); the batch's DEFECT cards are KB-31 … KB-36. |
+| Board cards `t_ef7c20a4`, `t_61687f01`, `t_d06cda58`, `t_943c0c14` (done) + `t_a4c0609e` (running) + `t_5c1e5f9c`, `t_76bb6854`, `t_1403f4be`, `t_4fd7b076`, `t_17b1db96` (blocked) — the 2026-12-10 user batch's FEATURE requests (interactable scaling on track resize, track-color prominence, modifier-key cursors, F9 mixer-window flip, per-dock geometry memory, 24-EDO font pack, THEME-7 engine, "analog" theme + patch wires, docs sweep) | Feature work, not defect reports. Four shipped since the last sync: v327, PR #326 → `staging` @ `3b08ef2` (interactables keep fixed size/position; proportional scaling survives only behind the `layout.scale_interactables` theme opt-in), v330, PR #329 → `staging` @ `e9bc198` (track color washes the whole track), v334, PR #332 → `staging` @ `9ae50c7` (modifier-key awareness), v331, PR #331 → `staging` @ `1c16099` (THEME-7 custom-element engine). One running, five blocked at sync; the batch's DEFECT cards are KB-31 … KB-36, and the 2026-12-11 user bugs are KB-37 … KB-38. |
 | Board card `t_1006bee6` (done) | Branch-sync housekeeping: `main` carried v291–v293 (the MCP slices) that `staging` lacked; resolved by the v311 back-merge (PR #307). Repo hygiene, no user-facing defect. |
 | Board card `t_9308b6a8` (done) | Same-day regression caught on `staging`: the PR #310 (v314) merge clobbered the v313 master-chain MCP surface; restored by PR #313 the same day. Internal to the integration branch, fixed within hours, no released-build impact. |
-| GitHub issues + PRs | **Zero open issues**; **1 open PR** — #283 "ci: run push CI on staging" (maintainer CI-workflow change, opened 2026-12-08; infrastructure, not a product defect) — at sync (`gh issue list --state open` / `gh pr list --state open`, re-verified 2026-12-10; PRs #284–#324 all merged). #179 closed upstream → KB-5. |
-| `CHANGELOG.md` | No known-issue notes exist (re-scanned 2026-12-10 against `staging`; the v291–v325 entries are fix and feature notes under `[Unreleased]`, consistent with the fixed-pending-release statuses). |
-| All other board cards (343 total at sync: 327 done / 2 archived / 10 blocked / 3 running / 1 triage) | Each fix shipped with pin tests + green CI as closing evidence; done cards are not current bugs. The inventory lists only what is not yet shipped or closed. |
+| GitHub issues + PRs | **Zero open issues**; **1 open PR** — #283 "ci: run push CI on staging" (maintainer CI-workflow change, opened 2026-12-08; infrastructure, not a product defect) — at sync (`gh issue list --state open` / `gh pr list --state open`, re-verified 2026-12-11; PRs #284–#333 all merged). #179 closed upstream → KB-5. |
+| `CHANGELOG.md` | No known-issue notes exist (re-scanned 2026-12-11 against `staging` @ `91d18b4`; the v291–v333 entries are fix and feature notes under `[Unreleased]`, consistent with the fixed-pending-release statuses). |
+| All other board cards (347 total at sync: 337 done / 2 archived / 5 blocked / 2 running / 1 triage) | Each fix shipped with pin tests + green CI as closing evidence; done cards are not current bugs. The inventory lists only what is not yet shipped or closed. |
 
 ## Known flaky tests & host quirks
 
@@ -377,7 +395,7 @@ Closing evidence already on `main`: each fix merged with its own `vNNN_` pin set
 ### KB-17 / KB-18 / KB-20 … KB-32 / KB-34 … KB-36 — the 12-08→12-10 fix batch (fixed-pending-release)
 Closing evidence already on `staging`: each fix merged with its own pin set and CI 3/3 green on the PR head (Linux lib+clippy, Windows MSVC full suite, gnullvm cross-check — re-verified at this sync). Requested user-side confirmation at the next tagged release (or on a current `staging` build), on **both** OSes unless noted:
 - **KB-17:** drag notes vertically in the piano roll — the previewed pitch always matches the dragged note.
-- **KB-18:** curve-bend a note on a hosted VST instrument — no frame-rate dip around the bend, correct bend target.
+- **KB-18:** curve-bend a note on a hosted VST instrument — no frame-rate dip around the bend, correct bend target (the 2026-12-11 re-report — fresh-load bend flood — is KB-38 / v333; confirm both).
 - **KB-20:** quantize a slightly-late note — it snaps to the NEAREST grid line.
 - **KB-21:** over MCP, `windows.resize` / `windows.move` on a floating window — the window actually changes and `windows.list` agrees with the screen.
 - **KB-22:** Ctrl+wheel the roll with the pointer on a bar — the bar stays under the cursor while zooming.
@@ -393,11 +411,17 @@ Closing evidence already on `staging`: each fix merged with its own pin set and 
 - **KB-36:** the Settings version row no longer reads "v130" or a frozen dev-chain number.
 - **Who closes:** this page flips these entries to released at the next tag; any residual behavior becomes a new KB entry.
 
-### KB-19 — spectrum update rate / low-frequency response (partial)
-- The v294 half is pin-covered and CI-green (PR #288). Requested: after card `t_3538b47b` (deep-band integration) merges, a user-side check on a bass-heavy mix — the low bands must respond as fast as the highs. This page flips KB-19 to `fixed-pending-release` when that card merges, and to released at the next tag.
+### KB-37 / KB-38 — the 2026-12-11 user-batch fixes (fixed-pending-release)
+Closing evidence already on `staging`: each fix merged with its own pin set (sabotage-proved red pre-fix) and CI 3/3 green on the PR head (Linux lib+clippy, Windows MSVC full suite with every new pin log-verified individually on MSVC). Requested user-side confirmation at the next tagged release (or on a current `staging` build), on **both** OSes:
+- **KB-37:** play keys across the old boundary (D6 and above — e.g. F6, C7, C8) on a track bound to the default piano synth — every key sounds at the played pitch; keys at or below D6 unchanged.
+- **KB-38:** with a freshly loaded hosted instrument, draw a steep pitch curve (or a glide) and play — the plugin receives the full bend at the expected depth, with no dropped events. If the original report was about a HARDWARE wheel rather than the roll: wheel bends sit behind the MPE toggle by design (v42-era, not recent) — that is a separate design decision; file a new report naming the controller.
+- **Who closes:** this page flips these entries to released at the next tag; any residual behavior becomes a new KB entry.
 
-### KB-33 — spectrum analysis-tools audit (open)
-- Audit in progress (card `t_9e97f5cb`, newly releaseable — its freeze dependency is fixed under KB-31 / v324). Requested once the audit fix lands: exercise the hold-click frequency+level readout and the peak-keep toggle on **both** OSes; re-test any tool-induced freeze against KB-31's fix. No hardware-gated test is involved.
+### KB-19 — spectrum update rate / low-frequency response (fixed-pending-release)
+- Both halves are pin-covered and CI-green (v294 PR #288; v326 PR #325 — Windows-native full suite with the 10 new/retargeted pins log-verified individually on MSVC). Requested user-side confirmation at the next tagged release (or on a current `staging` build): on a bass-heavy mix the low bands respond as fast as the highs (bass bursts surface in ~0.5 s, not ~1.4 s). This page flips KB-19 to released at the next tag.
+
+### KB-33 — spectrum analysis-tools audit (fixed-pending-release)
+- Audit done + fix shipped (v328 PR #327; frame-cost follow-up v329 PR #328 — CI 3/3 on both heads). Requested user-side confirmation at the next tagged release (or on a current `staging` build) on **both** OSes: the hold-click frequency+level readout reports the cursor position; the labelled keep-peaks checkbox toggles the permanent-peak trace and the clear button wipes held peaks without disarming hold; LINE-mode drawing stays at frame budget. No hardware-gated test is involved.
 
 ### KB-16 — MCP surface (fixed-pending-release)
 - All four slices + the two follow-up gap cards merged with their own pin sets; CI 3/3 green on every cited PR head. Requested user-side confirmation at the next tag: `tools/list` covers the documented surface (68 tools at this sync) and `chain.pick` / `instrument.bind` / `windows.resize` behave per `docs/MCP.md`. No hardware-gated test is involved.
@@ -426,10 +450,10 @@ HunterPC (the development host) is Linux-only, and its CI runners are GPU-less. 
 
 ## Maintenance
 
-**Last synced:** 2026-12-10 ~16:30 EST — board snapshot: kanban DB, 343 cards (327 done / 2 archived / 10 blocked / 3 running / 1 triage = KB-2); running at sync = `t_ef7c20a4` (ui-designer feature), `t_3538b47b` (KB-19's open half), this sync card; every defect card is done or tracked as KB-2 / KB-19 / KB-33; GitHub snapshot: 0 open issues, 1 open PR (#283, maintainer CI-workflow change), PRs #284–#324 merged, baseview#380 open (0 comments); `origin/main` @ `58aaacbe` (v293 lineage), `origin/staging` @ `98875871` (v322 lineage) — since 2026-12-08 `staging` is the integration branch where fixes land and the GitHub default, `main` holds the released state and moves only at release; latest tag still v0.24.0 (2026-11-25) → every fixed-pending-release entry is first-tag TBD.
+**Last synced:** 2026-12-11 ~08:40 EST — board snapshot: kanban DB, 347 cards (337 done / 2 archived / 5 blocked / 2 running / 1 triage = KB-2); running at sync = `t_a4c0609e` (ui-designer feature), this sync card; every defect card is done or tracked as KB-2; GitHub snapshot: 0 open issues, 1 open PR (#283, maintainer CI-workflow change), PRs #284–#333 merged, baseview#380 open (0 comments, re-checked 2026-12-11); `origin/main` @ `58aaacbe` (v293 lineage, released state), `origin/staging` @ `91d18b4` (v333 lineage) — since 2026-12-08 `staging` is the integration branch where fixes land and the GitHub default, `main` holds the released state and moves only at release; latest tag still v0.24.0 (2026-11-25) → every fixed-pending-release entry is first-tag TBD.
 
-**Sync history:** 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed); 2026-12-08 ~12:20 EST resync per the 12-08 03:00/06:00/09:00 scans (sweep-era findings KB-9 … KB-15 added as fixed-pending-release; KB-16 added as `partial`; completeness table extended; stamps refreshed); 2026-12-10 ~16:30 EST resync per the accumulated 12-08 15:00 → 12-10 15:40 drift scans (successor owner card `t_a4b1fcc1`): KB-17 … KB-36 added (sweep-era + 12-08/12-10 user-batch defects; all `fixed-pending-release` except KB-19 `partial` and KB-33 `open`); KB-14 extended with the v316 paint-pass follow-up; KB-16 → `fixed-pending-release` (all MCP slices + gap cards merged, 68 tools); completeness table extended; stamps refreshed.
+**Sync history:** 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed); 2026-12-08 ~12:20 EST resync per the 12-08 03:00/06:00/09:00 scans (sweep-era findings KB-9 … KB-15 added as fixed-pending-release; KB-16 added as `partial`; completeness table extended; stamps refreshed); 2026-12-10 ~16:30 EST resync per the accumulated 12-08 15:00 → 12-10 15:40 drift scans (successor owner card `t_a4b1fcc1`): KB-17 … KB-36 added (sweep-era + 12-08/12-10 user-batch defects; all `fixed-pending-release` except KB-19 `partial` and KB-33 `open`); KB-14 extended with the v316 paint-pass follow-up; KB-16 → `fixed-pending-release` (all MCP slices + gap cards merged, 68 tools); completeness table extended; stamps refreshed; 2026-12-11 ~08:40 EST resync per the scrum-master drift scan (owner card `t_d9595c62`): KB-37 (piano D6 octave jump) + KB-38 (pitch-bend re-report of the KB-18 family) added as `fixed-pending-release` (v332 / v333, both merged 2026-12-11); KB-19 → `fixed-pending-release` (deep-band half v326, PR #325); KB-33 → `fixed-pending-release` (audit fix v328, PR #327 + frame-cost follow-up v329, PR #328); KB-18 carries the re-report pointer; completeness table + stamps refreshed.
 
-**How this page is maintained:** the scrum-master cron `b7d226d11178` scans the board for drift every 3 hours and routes refreshes through the CURRENT Known-Bugs owner card — a DONE owner card cannot be released, so each resync cycle files a successor (chain so far: `t_90a3fe0c` → `t_a4b1fcc1`); the product-services worker is the sole writer of this page. Humans may also comment on the current owner card to request a refresh — or open a [GitHub issue](https://github.com/actually-god/slooper/issues) for anything missing or stale here.
+**How this page is maintained:** the scrum-master cron `b7d226d11178` scans the board for drift every 3 hours and routes refreshes through the CURRENT Known-Bugs owner card — a DONE owner card cannot be released, so each resync cycle files a successor (chain so far: `t_90a3fe0c` → `t_a4b1fcc1` → `t_d9595c62`); the product-services worker is the sole writer of this page. Humans may also comment on the current owner card to request a refresh — or open a [GitHub issue](https://github.com/actually-god/slooper/issues) for anything missing or stale here.
 
 **Sync procedure (for the worker):** re-scan all five sources — (1) open GitHub issues + PRs, (2) every non-done board card, (3) `docs/WINDOWS-PORT.md` deferred/manual-verification items, (4) `docs/host-notes.md` + the dev-ledger known-flake entries, (5) `CHANGELOG.md` known-issue notes — update entries, keep stable IDs (never reuse a retired one), move finished entries out of `open`, refresh the stamp above and here, then push the wiki.
