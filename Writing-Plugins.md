@@ -88,17 +88,20 @@ the same rules are your test oracle — see
 
 ### Custom GUIs (effects only)
 
-Export the optional `slooper_effect_gui` symbol and your effect gets its
-own editor window instead of the automatic slider grid. The GUI is
+To provide a custom editor, export the optional `slooper_effect_gui`
+symbol. If the export is absent or its `create` callback returns null,
+slooper uses the automatic parameter editor. The scripted GUI is
 **immediate mode**: the host calls your `draw` once per frame with a small
 vocabulary of drawing and interaction calls; when the user changes
 something you push values with `set_param(k, v)` — the same params
 `process` reads — and the audio follows. Allocation is fine in GUI code,
 but the audio state belongs to the audio thread: read it only through
-atomics you placed in it. Seven bundled effects do this — **Parametric
+atomics you placed in it.
+
+Six bundled effects are examples of working scripted editors: **Parametric
 EQ** (draggable log-axis curve with a live spectrum), **Wave Shaper**
-(nine-point curve editor), **Auto Pan**, **convolver**, **pitch shifter**,
-**Echo + Reverb** and **stereo spread**; read their files as examples.
+(curve editor), **Auto Pan**, **pitch shifter**, **Echo + Reverb**, and
+**stereo spread**. Convolver uses the automatic parameter editor.
 Script **synths** have no custom GUI hook: their parameters get the
 automatic sliders window.
 
@@ -163,8 +166,15 @@ Audited against origin/main 1931719.
 - All 23 bundled effects export v4: comment-stripped grep of
   `fn slooper_effect_info_v4` over effects/*.rs = 23 files; template.rs and
   effect_api.rs excluded. template.rs = v1 "Template Tremolo" (slooper_effect_info
-  only). Custom GUIs (slooper_effect_gui, comment-stripped): autopan, convolver,
-  parametric_eq, pitchshft, space_echo, spread, waveshaper = 7.
+  only).
+- Scripted GUI roster audited separately against staging
+  8acf8a68a9afbfaa23de07b3ab30032e318d8a19 (pre-v998, PR #664).
+  Seven bundled scripts export `slooper_effect_gui` on this revision:
+  autopan, convolver, parametric_eq, pitchshft, space_echo, spread, waveshaper.
+  Verified in Linux ELF and Windows PE builds. Only six create a scripted
+  editor: Convolver's `gui_create` returns null (verified with all seven
+  constructors on Linux), so `src/fxgui.rs::FxEditor::new` uses the automatic
+  parameter editor. The other six constructors return non-null.
 - GUI contract (immediate mode, set_param, atomics): effect_api.rs:403-444;
   SLOOPER_EFFECT_GUI_ABI = 1 :444. Synths have NO gui hook: synths/synth_api.rs
   contains no 'gui' (grep -c = 0); synth sliders window = src/ui.rs:19750.
