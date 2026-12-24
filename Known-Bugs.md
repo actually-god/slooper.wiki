@@ -2,7 +2,7 @@
 
 The current bug inventory for [slooper](https://github.com/actually-god/slooper) and the exact tests requested to close each entry. Every entry carries a stable ID (**KB-n** — IDs are permanent; a retired ID is never reused), a status, a repro, and a workaround. This page is the public face of the development board; for symptom-driven lookup see [Troubleshooting](Troubleshooting).
 
-**Last synced:** 2026-12-23 15:50 EST — measured against `staging` `d54c86d5` (99 commits past the 12-22 baseline). The 12-22 → 12-23 merge wave landed on `staging` (toolbar wrap #1016, pristine-sample Reset #1017, dock-corner fix #1035, header-menu move #1054, top-bar diagnostics #1031, trains #1059/#1062/#1066) — see [Staging merges pending release](#staging-merges-pending-release). The latest published release is [v0.24.0](https://github.com/actually-god/slooper/releases/tag/v0.24.0). See [Maintenance](#maintenance) for the snapshot.
+**Last synced:** 2026-12-24 04:24 EST (resync `t_8e41adf2`) — measured against `staging` `c739ab8e` (73 commits past the 12-23 baseline). Eleven more user-visible changes landed on `staging` (sidechain controls, arranger Paint and Quantize clips tools, piano-roll icon toolbar, one-scrollbar windows, header menus) — see [Staging merges pending release](#staging-merges-pending-release). New open entry: KB-73 (drum-machine hits on the same step). The latest published release is [v0.24.0](https://github.com/actually-god/slooper/releases/tag/v0.24.0). See [Maintenance](#maintenance) for the snapshot.
 
 **Status vocabulary:** `open` · `partial` (some corrections landed; the remaining work is open) · `blocked-on-hardware` · `fixed-pending-release` (merged to the integration branch — `staging` since 2026-12-08, `main` before that — not yet in a tagged release) · `wontfix` (by design) · `closed` (historical).
 
@@ -10,7 +10,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-1 · Child-track dividers invisible; v275 thickened the wrong separator
 
-**Status:** `fixed-pending-release` — v280, PR #271 → `main` @ `264061c` (2026-12-07); first tagged release containing it: TBD (board card `t_804a3ae8` done; the fix also has its note in the CHANGELOG `[Unreleased]` fold)
+**Status:** `fixed-pending-release` — v280, PR #271 → `main` @ `182effa` (2026-12-07); first tagged release containing it: TBD (board card `t_804a3ae8` done; the fix also has its note in the CHANGELOG `[Unreleased]` fold)
 **Symptom:** v275 (PR #266) thickened and retuned the separator *between top-level tracks* but left the dividers *between child tracks* (lanes inside one track) untouched — the original complaint. The top-track band is also heavier than pre-v275.
 **Component:** `src/ui.rs` — `TRACK_SEP` band + `COL_SEP_BAR` tones (track-block / lane-row paint).
 **Repro:** open any project with child lanes on a track — the child dividers stay nearly invisible, and the top-track separator reads heavier than before v275.
@@ -27,7 +27,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-3 · Mixer scroll wheel dead over the docked mixer
 
-**Status:** `fixed-pending-release` — v279, PR #269 → `main` @ `4279d3f` (2026-12-06); first tagged release containing it: TBD
+**Status:** `fixed-pending-release` — v279, PR #269 → `main` @ `28a4ee1` (2026-12-06); first tagged release containing it: TBD
 **Symptom:** in the default docked/linked configuration the mouse wheel did nothing while hovering the mixer panel (scrollbar bar drag worked), and the mixer's custom 12 px scrollbar did not match the main-GUI idiom.
 **Component:** `src/ui.rs` — mixer panel scroll handling + scrollbar widget.
 **Repro:** default configuration, hover the mixer, spin the wheel → nothing scrolls.
@@ -35,12 +35,12 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-4 · Master spectrum: bars grouped — the log fix was display-only
 
-**Status:** `fixed-pending-release` — v278, PR #270 → `main` @ `a12e860` (2026-12-06); first tagged release containing it: TBD
+**Status:** `fixed-pending-release` — v278, PR #270 → `main` @ `ef56d69` (2026-12-06); first tagged release containing it: TBD
 **Symptom:** v274 (PR #265) redrew the master spectrum with equal-width log bars but left the underlying linear FFT unchanged — multiple bars stayed grouped and low-frequency resolution did not functionally improve ("different points on top of the same functionality").
 **Component:** master spectrum capture — variable-resolution band bank; peak-cell indexing.
 **Repro:** open the MASTER OUT spectrum over a dense low-frequency mix → grouped bars at pre-v274 resolution.
 **Workaround:** none.
-**Note:** the v278 fix landed real log-domain sample capture + higher resolution; the merge battery caught and fixed an `enumerate()`-relative cell-indexing regression (`c18c33f`) before it could ship.
+**Note:** the v278 fix landed real log-domain sample capture + higher resolution; the merge battery caught and fixed an `enumerate()`-relative cell-indexing regression (`abab1b3`) before it could ship.
 
 ### KB-5 · README AGENT-LOCKED golden drift (GitHub issue #179)
 
@@ -54,25 +54,25 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 **Status:** `wontfix` (deferred by design)
 **Behavior:** slooper's chrome reserves the plugin's physical pixels exactly (the px-are-truth contract), but a live-paint `WS_CHILD` editor window belongs to the plugin — the host cannot rescale its drawing. At non-100% display scales the editor content paints at 1:1 physical pixels. `docs/INSTALL.md` states this as the deliberate contract.
-**Component:** `src/vstedit` (live-paint child embedding). Deferred-item references: `docs/WINDOWS-PORT.md` § W12c log (~line 86) and § honest residuals (~lines 1243–1245), tree `main` @ `a12e860`.
+**Component:** `src/vstedit` (live-paint child embedding). Deferred-item references: `docs/WINDOWS-PORT.md` § W12c log (~line 86) and § honest residuals (~lines 1243–1245), tree `main` @ `ef56d69`.
 **Workaround:** none by design; DPI-aware plugin UIs scale themselves.
 
 ### KB-7 · Remembered floating window rect goes stale after a display-scale change
 
 **Status:** `wontfix` (accepted minor limitation)
 **Behavior:** a floating plugin window remembers its rect in points; after a display-scale change the window opens at stale point sizes. The body still clips correctly (same machinery as a plugin resuming at a new `effEditRect`), and first-open default sizes are live-correct.
-**Component:** `src/vstedit` float-window rect persistence. Reference: `docs/WINDOWS-PORT.md` § honest residuals (~lines 1246–1249), tree `main` @ `a12e860`.
+**Component:** `src/vstedit` float-window rect persistence. Reference: `docs/WINDOWS-PORT.md` § honest residuals (~lines 1246–1249), tree `main` @ `ef56d69`.
 **Workaround:** re-open or drag the window once after changing the display scale.
 
 ### KB-8 · Windows crash filter is not exercisable in-process (coverage limit, not a defect)
 
 **Status:** `wontfix` (design limit — shipped mitigation)
 **Behavior:** the Windows crash guard installs a process-level exception filter, which by definition cannot be exercised from inside the process under test. Shipped mitigation: the `SLOOPER_CRASH_ME=panic|fault` self-test switch proves the chain end-to-end (only the Windows `self_test` acts on it; any other value is inert), and the Windows-only pins run CI-only. Recorded here so the coverage gap is not mistaken for a missing guard.
-**Component:** crash guard (W12e), pins `w12e_*` (5 of 14 `cfg(windows)`, CI-only). Reference: `docs/WINDOWS-PORT.md` § W12e self-test (~lines 1423–1430), tree `main` @ `a12e860`.
+**Component:** crash guard (W12e), pins `w12e_*` (5 of 14 `cfg(windows)`, CI-only). Reference: `docs/WINDOWS-PORT.md` § W12e self-test (~lines 1423–1430), tree `main` @ `ef56d69`.
 
 ### KB-9 · CLAP (JUCE) plugin editors showed a blue rectangle and never painted
 
-**Status:** `fixed-pending-release` — v287, PR #276 → `main` @ `adfaf90` (2026-12-08); first tagged release containing it: TBD (card `t_ac31c384` done)
+**Status:** `fixed-pending-release` — v287, PR #276 → `main` @ `f7da915` (2026-12-08); first tagged release containing it: TBD (card `t_ac31c384` done)
 **Symptom:** a JUCE-based CLAP effect (e.g. CHOWTapeModel) opened its editor as a solid blue area over black and never drew the plugin UI.
 **Component:** `src/claphost.rs` — host extensions. Cause: the host answered null for `clap.timer-support` and `clap.posix-fd-support`, which JUCE editors need to paint.
 **Repro (pre-fix builds):** add a JUCE CLAP effect through the FX chain (+ plugin picker) and open its editor.
@@ -80,7 +80,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-10 · MIDI MONITOR title overlapped by the float / – / × buttons
 
-**Status:** `fixed-pending-release` — v284, PR #275 → `main` @ `6ea66ac` (2026-12-08); first tagged release containing it: TBD (card `t_8bd8858b` done)
+**Status:** `fixed-pending-release` — v284, PR #275 → `main` @ `a294e28` (2026-12-08); first tagged release containing it: TBD (card `t_8bd8858b` done)
 **Symptom:** on a first-boot default layout the bottom-docked MIDI MONITOR is about 97 px wide and its title ran underneath the titlebar buttons; dragging any floating window narrow did the same.
 **Component:** `src/ui.rs` — window titlebar (docked and float).
 **Repro (pre-fix builds):** fresh config, look at the docked MIDI MONITOR title.
@@ -89,7 +89,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-11 · Several plugins loaded at once: later chain rows flip to `failed`
 
-**Status:** `fixed-pending-release` — v283, PR #273 → `main` @ `9389c3a` (2026-12-07); first tagged release containing it: TBD (card `t_09d5aa4e` done)
+**Status:** `fixed-pending-release` — v283, PR #273 → `main` @ `4348bfb` (2026-12-07); first tagged release containing it: TBD (card `t_09d5aa4e` done)
 **Symptom:** loading four or more hosted plugins back-to-back on one track left later rows marked `failed` although the load log showed each plugin opened. Intermittent (1 hit, 3 non-repro) when filed; root-caused afterwards.
 **Component:** `src/ui.rs` — `poll_vst_opens`. Cause: the “verdict landed” flag was per track but consumed per row, so one landed row orphaned a still-loading row.
 **Repro (pre-fix builds):** `chain.pick` four plugins in quick succession on one track.
@@ -97,7 +97,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-12 · MCP `windows.open` acknowledged windows that do not exist
 
-**Status:** `fixed-pending-release` — v285, PR #274 → `main` @ `5c36606` (2026-12-08); first tagged release containing it: TBD (card `t_48258de1` done)
+**Status:** `fixed-pending-release` — v285, PR #274 → `main` @ `6102d98` (2026-12-08); first tagged release containing it: TBD (card `t_48258de1` done)
 **Symptom:** `windows.open {"id":"synth:N"}` on a track with no synth returned a success ack for a window that never registers, and the auto-open ack echoed a stale or foreign status line. (The reported `windows.close` returning null did not reproduce; a regression pin now locks it.)
 **Component:** MCP window tools (`docs/MCP.md` write-ack contract).
 **Repro (pre-fix builds):** call `windows.open` with `synth:N` for an unbound track and compare the ack with `windows.list`.
@@ -105,7 +105,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-13 · MASTER OUT spectrum caption collided with the 10k tick
 
-**Status:** `fixed-pending-release` — v282, PR #277 → `main` @ `1931719` (2026-12-08); first tagged release containing it: TBD (card `t_68076090` done)
+**Status:** `fixed-pending-release` — v282, PR #277 → `main` @ `9f17c49` (2026-12-08); first tagged release containing it: TBD (card `t_68076090` done)
 **Symptom:** the word “spectrum” on the MASTER OUT x-axis overlapped the 10k frequency tick. Cosmetic.
 **Component:** `src/ui.rs` — master spectrum axis labels.
 **Repro (pre-fix builds):** open the MASTER OUT spectrum.
@@ -113,16 +113,16 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-14 · Importing a large rack folder froze the whole GUI (and every MCP call)
 
-**Status:** `fixed-pending-release` — v286, PR #278 → `main` @ `b5ceae7` plus v288, PR #279 → `main` @ `5e8a443` (2026-12-08) and the paint-pass follow-up v316, PR #314 → `staging` @ `6633a3b` (2026-12-10); first tagged release containing them: TBD (cards `t_8fc836c2` + `t_907605f6` + `t_f19e15eb` done)
+**Status:** `fixed-pending-release` — v286, PR #278 → `main` @ `49e2010` plus v288, PR #279 → `main` @ `7e8fe3c` (2026-12-08) and the paint-pass follow-up v316, PR #314 → `staging` @ `d1c5090` (2026-12-10); first tagged release containing them: TBD (cards `t_8fc836c2` + `t_907605f6` + `t_f19e15eb` done)
 **Symptom:** importing a rack root with about 16,700 files indexed the tree on the UI thread: the GUI stalled for seconds and MCP calls failed with `-32002` (UI-thread timeout). The first fix (v286) moved the import scan to a worker thread; the follow-up (v288) did the same for the in-app file-write rescans that still walked the rack inline.
 **Component:** rack indexing / rescan (`src/ui.rs` and the rack index lane).
 **Repro (pre-fix builds):** import a folder with 10k+ files into the rack, or write a file into a large rack, and watch the GUI.
 **Workaround (pre-fix builds):** import smaller sub-folders.
-**Follow-up (2026-12-09 user report, card `t_f19e15eb` done):** the import call itself stopped blocking — the v286 fix held — but the GUI still dropped to ~19 fps for MINUTES while a 16k-file folder indexed: the rack PAINT pass laid out every row of the folder every frame (~45–70 ms of UI-thread work per frame). Fix: v316, PR #314 → `staging` @ `6633a3b` (2026-12-10), rack-row virtualization — a 16k-file rack now keeps the frame budget while indexing runs.
+**Follow-up (2026-12-09 user report, card `t_f19e15eb` done):** the import call itself stopped blocking — the v286 fix held — but the GUI still dropped to ~19 fps for MINUTES while a 16k-file folder indexed: the rack PAINT pass laid out every row of the folder every frame (~45–70 ms of UI-thread work per frame). Fix: v316, PR #314 → `staging` @ `d1c5090` (2026-12-10), rack-row virtualization — a 16k-file rack now keeps the frame budget while indexing runs.
 
 ### KB-15 · MCP `chain.pick` returned `not_found` on a fresh boot
 
-**Status:** `fixed-pending-release` — v289, PR #281 → `main` @ `de302a9` (2026-12-08); first tagged release containing it: TBD (card `t_8174c3d6` done)
+**Status:** `fixed-pending-release` — v289, PR #281 → `main` @ `040cb9d` (2026-12-08); first tagged release containing it: TBD (card `t_8174c3d6` done)
 **Symptom:** an MCP client that booted slooper and called `chain.pick` got `not_found` for an installed plugin: the plugin scan only started once the MIXER CHAIN window was opened. Now `chain.catalog` / `chain.pick` start the scan themselves, `chain.pick` answers a retryable `busy` while it runs, and `not_found` is returned only after the scan has landed.
 **Component:** MCP `chain.catalog` / `chain.pick`.
 **Repro (pre-fix builds):** boot slooper with MCP on, call `chain.pick` before opening any chain window.
@@ -130,7 +130,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-16 · MCP surface cannot yet drive every hand-only feature
 
-**Status:** `fixed-pending-release` — all four slices merged: slice 1 v290, PR #282 → `main` @ `737f4c0` (2026-12-08; `transport.*` + `project.*`); slice 2 v292, PR #286 → `main` @ `05c05df` (mixer solo / mute / record-arm, card `t_45065e92`); slice 3 v291, PR #285 → `main` @ `2188ab4` (arrangement clips, card `t_2775f909`); slice 4 v293, PR #287 → `main` @ `58aaacbe` (export/render, automation lanes, MIDI-bindings table, card `t_48c356ad`). Slices 2–4 landed on `main` and were back-merged into `staging` via v311, PR #307 (card `t_1006bee6`). The two MCP gaps filed afterwards also shipped: master-FX-chain addressing v313, PR #309 + same-day restore PR #313 (card `t_5dfd74f9`) and `instrument.bind` v315, PR #311 (card `t_3b5e2c10`). The registry now exposes 73 tools (`docs/MCP.md`, live-generated; re-counted 2026-12-17 against `origin/staging`). First tagged release containing them: TBD.
+**Status:** `fixed-pending-release` — all four slices merged: slice 1 v290, PR #282 → `main` @ `b2ae157` (2026-12-08; `transport.*` + `project.*`); slice 2 v292, PR #286 → `main` @ `570b8bc` (mixer solo / mute / record-arm, card `t_45065e92`); slice 3 v291, PR #285 → `main` @ `0af802f` (arrangement clips, card `t_2775f909`); slice 4 v293, PR #287 → `main` @ `dd92c9c8` (export/render, automation lanes, MIDI-bindings table, card `t_48c356ad`). Slices 2–4 landed on `main` and were back-merged into `staging` via v311, PR #307 (card `t_1006bee6`). The two MCP gaps filed afterwards also shipped: master-FX-chain addressing v313, PR #309 + same-day restore PR #313 (card `t_5dfd74f9`) and `instrument.bind` v315, PR #311 (card `t_3b5e2c10`). The registry now exposes 73 tools (`docs/MCP.md`, live-generated; re-counted 2026-12-17 against `origin/staging`). First tagged release containing them: TBD.
 **Symptom (historical):** agents could not play, seek, save or load a project, edit arrangement clips, or toggle solo/mute/arm over MCP; later, master-FX-chain addressing and instrument instantiation were hand-only as well. All of that is now tool-covered.
 **Component:** MCP tool surface (`docs/MCP.md`).
 **Repro (historical):** call `tools/list` and compare with the GUI.
@@ -138,7 +138,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-17 · Piano roll: dragging notes previews the WRONG pitch (old pitch keeps ringing)
 
-**Status:** `fixed-pending-release` — v295, PR #289 → `staging` @ `cec7425` (2026-12-08); first tagged release containing it: TBD (card `t_26d68e96` done; user report 2026-12-08)
+**Status:** `fixed-pending-release` — v295, PR #289 → `staging` @ `da0d682` (2026-12-08); first tagged release containing it: TBD (card `t_26d68e96` done; user report 2026-12-08)
 **Symptom:** dragging notes up/down while holding LMB sometimes previewed the wrong pitch (a C sounding as Bb); releasing and re-clicking fixed it — until the next drag. The held-audition swap left the old pitch ringing.
 **Component:** `src/ui.rs` — roll drag gesture (`roll_inner`) audition handling.
 **Repro (pre-fix builds):** in the piano roll, drag notes vertically while holding LMB — the previewed pitch can lag the dragged note by a semitone or more.
@@ -146,16 +146,16 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-18 · Pitch-bent notes tank performance; hosted VSTs bend to the wrong note
 
-**Status:** `fixed-pending-release` — v297, PR #292 → `staging` @ `df44adb` (2026-12-09); first tagged release containing it: TBD (card `t_3ae5cef9` done; user report 2026-12-08)
+**Status:** `fixed-pending-release` — v297, PR #292 → `staging` @ `074835d` (2026-12-09); first tagged release containing it: TBD (card `t_3ae5cef9` done; user report 2026-12-08)
 **Symptom:** performance dropped dramatically around pitch-bended notes, and hosted VST instruments (e.g. Ultra) bent to the wrong note while the native sampler bent correctly. Root causes: a per-sample event push for every curve move far below 14-bit wire resolution, and wheel handling that ignored the plugin's own bend range.
 **Component:** `src/audio/mod.rs` (`note_curve_events`) + the hosted-VST bend path.
 **Repro (pre-fix builds):** play a curve-bent note on a hosted VST instrument — frame rate dips around the bend and the pitch lands on the wrong note.
 **Workaround (pre-fix builds):** use the native sampler for curve bends, or flatten the curve.
-**Re-report (2026-12-11, card `t_497ae33c` done):** the user reported that bends from the piano roll still were not reaching hosted plugins. v297's dedup did not cover the unadopted-range epoch — the host re-announced the bend range on every curve event of the first block after each plugin load, multiplying a dense drawn-curve stream ~7× and overflowing the per-block event pool, which silently ate the bends themselves. Completed by v333, PR #333 → `staging` @ `91d18b4` (2026-12-11); tracked as KB-38.
+**Re-report (2026-12-11, card `t_497ae33c` done):** the user reported that bends from the piano roll still were not reaching hosted plugins. v297's dedup did not cover the unadopted-range epoch — the host re-announced the bend range on every curve event of the first block after each plugin load, multiplying a dense drawn-curve stream ~7× and overflowing the per-block event pool, which silently ate the bends themselves. Completed by v333, PR #333 → `staging` @ `2e53188` (2026-12-11); tracked as KB-38.
 
 ### KB-19 · Master spectrum: update rate / jitter depends on frequency — low frequencies responded slowly
 
-**Status:** `fixed-pending-release` — both halves shipped: the update-rate half v294, PR #288 → `staging` @ `9d2d278` (2026-12-08; a power-domain EMA gives every band a uniform update rate, card `t_6975b887` done); the low-frequency-response half v326, PR #325 → `staging` @ `16ced39` (2026-12-11; deep-band integration retuned, card `t_3538b47b` done; user re-report 2026-12-10). First tagged release containing them: TBD.
+**Status:** `fixed-pending-release` — both halves shipped: the update-rate half v294, PR #288 → `staging` @ `170874d` (2026-12-08; a power-domain EMA gives every band a uniform update rate, card `t_6975b887` done); the low-frequency-response half v326, PR #325 → `staging` @ `d2825d3` (2026-12-11; deep-band integration retuned, card `t_3538b47b` done; user re-report 2026-12-10). First tagged release containing them: TBD.
 **Symptom:** the spectrum's update rate and jitter depended on frequency — lows lagged ~0.7 s and looked near-frozen frame-to-frame, highs jittered (independent short-window periodograms). v294 unified the update rate, but the deep-band integration windows (0.68–1.37 s) were left in place, so low frequencies still responded visibly slower than highs. v326 retuned the deep band: bass bursts now surface in ~0.5 s instead of ~1.4 s.
 **Component:** master spectrum capture — per-band window bank + integration time constants.
 **Repro (pre-fix builds):** open the MASTER OUT spectrum over a bass-heavy mix — low-band content responds to changes slower than the high bands.
@@ -164,7 +164,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-20 · Piano-roll "quantize" floored notes to the grid instead of snapping
 
-**Status:** `fixed-pending-release` — v303, PR #298 → `staging` @ `eb63568` (2026-12-09); first tagged release containing it: TBD (card `t_cc08ded0` done; found by SWEEP-R2 ROLL)
+**Status:** `fixed-pending-release` — v303, PR #298 → `staging` @ `1a43325` (2026-12-09); first tagged release containing it: TBD (card `t_cc08ded0` done; found by SWEEP-R2 ROLL)
 **Symptom:** the roll's quantize button used `div_euclid`, so note starts AND lengths always rounded DOWN — a note played slightly late was pulled a whole grid step early instead of to the nearest line.
 **Component:** `src/midipat.rs` (`Pattern::quantize_grid`).
 **Repro (pre-fix builds):** place a note just past a 16th-grid line and quantize — it jumps a full step early.
@@ -172,7 +172,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-21 · MCP `windows.resize` / `windows.move` acked rects the floating window never took
 
-**Status:** `fixed-pending-release` — v305, PR #302 → `staging` @ `948ff0c` (2026-12-10); first tagged release containing it: TBD (card `t_34178526` done; found by SWEEP-R2 ROLL)
+**Status:** `fixed-pending-release` — v305, PR #302 → `staging` @ `d2a0351` (2026-12-10); first tagged release containing it: TBD (card `t_34178526` done; found by SWEEP-R2 ROLL)
 **Symptom:** on a floating dynamic window (roll, drums) the tools returned an ack carrying the requested rect, but the window never changed — `windows.list` and the screen disagreed with the ack. MASTER OUT only half-applied.
 **Component:** MCP window tools (`windows.resize` / `windows.move`) → floating-window geometry application.
 **Repro (pre-fix builds):** `windows.open {id:"roll"}` then `windows.resize {w:900,h:600}` — the ack says 900×600 while `windows.list` and the screen keep the old rect.
@@ -180,7 +180,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-22 · Piano-roll Ctrl+wheel time-zoom was not pointer-anchored
 
-**Status:** `fixed-pending-release` — v305, PR #300 → `staging` @ `91d5746` (2026-12-09); first tagged release containing it: TBD (card `t_2f922cf4` done; found by SWEEP-R2 ROLL)
+**Status:** `fixed-pending-release` — v305, PR #300 → `staging` @ `abafc1f` (2026-12-09); first tagged release containing it: TBD (card `t_2f922cf4` done; found by SWEEP-R2 ROLL)
 **Symptom:** Ctrl/Cmd+wheel over the roll changed `px_per_beat` without adjusting the scroll offset, so the zoom anchored at the LEFT edge — the bar under the cursor jumped away on every step.
 **Component:** `src/ui.rs` — roll canvas wheel-zoom handling.
 **Repro (pre-fix builds):** Ctrl+wheel over the roll with the pointer on a bar — the bar slides away as the view zooms.
@@ -188,7 +188,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-23 · Roll: same-pitch overlapping notes were silently truncated on save+reload (data loss)
 
-**Status:** `fixed-pending-release` — v308, PR #303 → `staging` @ `5419b65` (2026-12-10); first tagged release containing it: TBD (card `t_a953b980` done; found by SWEEP-R2 ROLL)
+**Status:** `fixed-pending-release` — v308, PR #303 → `staging` @ `2586c8e` (2026-12-10); first tagged release containing it: TBD (card `t_a953b980` done; found by SWEEP-R2 ROLL)
 **Symptom:** the in-memory pattern could hold two same-pitch notes with overlapping spans (Ctrl+V paste at the playhead, MCP `midi.note.set`); a .mid round trip cannot represent that, so after save+reload the earlier note was silently shortened and the song played differently from the one edited.
 **Component:** pattern overlap policy — paste, `midi.note.set`, drag commit, and the .mid save/load path.
 **Repro (pre-fix builds):** note C3 at tick 0 len 480; Ctrl+C/Ctrl+V at the playhead (same pitch, overlapping); save; reload — the earlier note is truncated.
@@ -196,7 +196,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-24 · MCP `midi.get` returned a literal "{PPQ}"; `midi.note.set` silently grew patterns
 
-**Status:** `fixed-pending-release` — v309, PR #304 → `staging` @ `330e4cd` (2026-12-10); first tagged release containing it: TBD (card `t_0a8ebd86` done; found by SWEEP-R2 ROLL)
+**Status:** `fixed-pending-release` — v309, PR #304 → `staging` @ `0c0684f` (2026-12-10); first tagged release containing it: TBD (card `t_0a8ebd86` done; found by SWEEP-R2 ROLL)
 **Symptom:** `midi.get`'s tick documentation carried an unformatted `{PPQ}` placeholder (agents never saw the real PPQ = 480), and `midi.note.set` beyond the pattern end was accepted with an ack that never mentioned the pattern grew (e.g. to 53 bars / 106 s).
 **Component:** MCP MIDI tools (`midi.get`, `midi.note.set`).
 **Repro (pre-fix builds):** `midi.get` — read the literal `{PPQ}` in the ack; `midi.note.set` with a start past the pattern end — the pattern grows with no echo.
@@ -204,7 +204,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-25 · Roll performance: select-all on a 10k-note pattern painted ~337 ms/frame
 
-**Status:** `fixed-pending-release` — v319, PR #318 → `staging` @ `25b0b33` (2026-12-10); first tagged release containing it: TBD (card `t_02e5426a` done; SWEEP-R2 ROLL→PERF hand-over)
+**Status:** `fixed-pending-release` — v319, PR #318 → `staging` @ `7184a35` (2026-12-10); first tagged release containing it: TBD (card `t_02e5426a` done; SWEEP-R2 ROLL→PERF hand-over)
 **Symptom:** with all 10k notes of a dense pattern selected, each frame cost ~337 ms (debug build; ~6× the unselected 57 ms) — per-note end-cap decoration dominated the paint pass.
 **Component:** `src/ui.rs` — roll note painting (selection end-caps).
 **Repro (pre-fix builds):** 10k-note pattern, zoomed to density, Ctrl+A — frame time jumps ~6×.
@@ -212,7 +212,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-26 · Plugin scan double-counted bundles behind symlinked scan roots
 
-**Status:** `fixed-pending-release` — v310, PR #306 → `staging` @ `dcd1d4fc` (2026-12-10); first tagged release containing it: TBD (card `t_5a939624` done; found by SWEEP-R2 PLUGINS)
+**Status:** `fixed-pending-release` — v310, PR #306 → `staging` @ `ef5ae902` (2026-12-10); first tagged release containing it: TBD (card `t_5a939624` done; found by SWEEP-R2 PLUGINS)
 **Symptom:** `chain.catalog` listed the same plugin bundle multiple times when scan roots overlapped through symlinks (e.g. `/usr/lib64` → `lib`: 68 catalog entries for 61 unique plugins — 7 dupes).
 **Component:** plugin scan / catalog de-duplication + the `chain.pick` name rule.
 **Repro (pre-fix builds):** a host with symlinked VST3 roots — count `chain.catalog` entries by basename vs total.
@@ -220,7 +220,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-27 · LIGHT theme: fixed-literal tones fell far below the 3:1 contrast floor
 
-**Status:** `fixed-pending-release` — v317, PR #315 → `staging` @ `0326d80` (2026-12-10); first tagged release containing it: TBD (card `t_ec6abdf8` done; found by SWEEP-R2 UI)
+**Status:** `fixed-pending-release` — v317, PR #315 → `staging` @ `2fb406a` (2026-12-10); first tagged release containing it: TBD (card `t_ec6abdf8` done; found by SWEEP-R2 UI)
 **Symptom:** switching to the light theme flipped the panels but a set of colors stayed fixed dark-theme literals: the hamburger menu (1.6:1), REC/preview/kind badges (1.3–2.2:1) and dim captions (2.1–2.9:1) — all far below the 3:1 floor.
 **Component:** theme layer — LIGHT palette tones for fixed-literal UI colors.
 **Repro (pre-fix builds):** Settings ▸ theme → light; inspect the hamburger icon and badge contrast.
@@ -228,7 +228,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-28 · minimal theme: frameless buttons fused into run-on text
 
-**Status:** `fixed-pending-release` — v320, PR #317 → `staging` @ `2f01a66` (2026-12-10); first tagged release containing it: TBD (card `t_7088e9b2` done; found by SWEEP-R2 UI)
+**Status:** `fixed-pending-release` — v320, PR #317 → `staging` @ `062d248` (2026-12-10); first tagged release containing it: TBD (card `t_7088e9b2` done; found by SWEEP-R2 UI)
 **Symptom:** the `minimal` theme set `button_frame=false` with tight spacing, so adjacent action buttons lost every affordance and read as one run-on sentence ("Save Save as Load More…", "Cancel Export").
 **Component:** theme layer — minimal-theme button tones (resting fill).
 **Repro (pre-fix builds):** Settings ▸ theme → minimal; look at any button row.
@@ -236,7 +236,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-29 · minimal theme: drum step grid — unlit cells were invisible
 
-**Status:** `fixed-pending-release` — v314, PR #310 → `staging` @ `85aa9db` (2026-12-10); first tagged release containing it: TBD (card `t_b516be0d` done; found by SWEEP-R2 UI)
+**Status:** `fixed-pending-release` — v314, PR #310 → `staging` @ `7ae5e71` (2026-12-10); first tagged release containing it: TBD (card `t_b516be0d` done; found by SWEEP-R2 UI)
 **Symptom:** with the `minimal` theme the DRUM MACHINE window showed the pad rows but the 16 step cells painted as a blank black area — `button_frame=false` swallowed the explicit step fill (hover tooltips and clicks still worked; nothing was visible).
 **Component:** theme layer — minimal-theme drum step-grid paint.
 **Repro (pre-fix builds):** Settings ▸ theme → minimal; open the DRUM MACHINE window.
@@ -244,7 +244,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-30 · minimal theme: the mixer strip tail row was clipped away
 
-**Status:** `fixed-pending-release` — v312, PR #308 → `staging` @ `9cbffe3a` (2026-12-10); first tagged release containing it: TBD (card `t_171f4c92` done; found by SWEEP-R2 UI)
+**Status:** `fixed-pending-release` — v312, PR #308 → `staging` @ `44bde158` (2026-12-10); first tagged release containing it: TBD (card `t_171f4c92` done; found by SWEEP-R2 UI)
 **Symptom:** with the bundled `minimal` theme, every docked MIXER strip lost its whole bottom row — the synth chip, **Route**, **SC** and the "+" lane button — at the default strip height (a 2–3 px sliver remained). Two spacing causes: the theme's `button_padding.y` was pinned next to the built-in interact-size pin, and `text.scale` grew the widget heights past the frozen row height. Any theme setting `spacing.button_padding` hit this.
 **Component:** `src/ui.rs` — `mixer_strip` tail-row layout under theme spacing / text.scale.
 **Repro (pre-fix builds):** select the `minimal` theme at default strip height — the tail row is clipped.
@@ -252,7 +252,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-31 · Master spectrum froze frequently and refreshed at an inconsistent rate
 
-**Status:** `fixed-pending-release` — v324, PR #322 → `staging` @ `51cba87` (2026-12-10); first tagged release containing it: TBD (card `t_edcb0e30` done; user report 2026-12-10)
+**Status:** `fixed-pending-release` — v324, PR #322 → `staging` @ `858dc2f` (2026-12-10); first tagged release containing it: TBD (card `t_edcb0e30` done; user report 2026-12-10)
 **Symptom:** the MASTER OUT spectrum froze frequently and updated at an inconsistent rate (user report: "frequently freezing and not updating at a consistent rate").
 **Component:** master spectrum display refresh — tier-paced refresh + full-drain catch-up.
 **Repro (pre-fix builds):** watch the MASTER OUT spectrum during playback — visible stalls and uneven cadence.
@@ -260,7 +260,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-32 · INPUTS/OUTPUTS pickers listed only the dummy sink
 
-**Status:** `fixed-pending-release` — v322, PR #324 → `staging` @ `9887587` (2026-12-10); first tagged release containing it: TBD (card `t_f69fcfb4` done; user report 2026-12-10)
+**Status:** `fixed-pending-release` — v322, PR #324 → `staging` @ `02db377` (2026-12-10); first tagged release containing it: TBD (card `t_f69fcfb4` done; user report 2026-12-10)
 **Symptom:** the I/O pickers showed only the dummy sink. Diagnosis (verified live — not a VM artifact): all ALSA cards sat on `Active Profile: off` (a stale WirePlumber default profile), so slooper's deliberate hidden-device filter hid every client on an off card — correctly, but nothing ever SAID so, leaving exactly the dummy sink, silently.
 **Component:** `src/ports` device filtering + the I/O picker UI.
 **Repro (pre-fix builds):** a host whose sound cards are profile-off (common after a WirePlumber profile change) — open INPUTS/OUTPUTS.
@@ -268,7 +268,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-33 · Master-spectrum analysis tools: hold-click readout + peak-keep gaps (audit done)
 
-**Status:** `fixed-pending-release` — audit + fix shipped: v328, PR #327 → `staging` @ `6560b14` (2026-12-11; card `t_9e97f5cb` done), plus the audit's frame-cost follow-up v329, PR #328 → `staging` @ `9ed2022` (card `t_b8e71eeb` done). First tagged release containing them: TBD. User report 2026-12-10: "analysis tools either don't work, are buggy, aren't present (no toggle for displaying permanent peak, etc), or also cause freezing."
+**Status:** `fixed-pending-release` — audit + fix shipped: v328, PR #327 → `staging` @ `deb517d` (2026-12-11; card `t_9e97f5cb` done), plus the audit's frame-cost follow-up v329, PR #328 → `staging` @ `6d4478d` (card `t_b8e71eeb` done). First tagged release containing them: TBD. User report 2026-12-10: "analysis tools either don't work, are buggy, aren't present (no toggle for displaying permanent peak, etc), or also cause freezing."
 **Symptom:** the audit (live captures, both themes, production pump) verdict: the hold-click frequency+level readout works; the peak-hold trace works but was undiscoverable — its only affordance was a bare "pk" glyph, there was no labelled keep-peaks toggle and no one-click clear; LINE-mode drawing was a frame-eater (1023 bezier shapes per curve per frame). The freeze half of the report was already fixed under KB-31 / v324.
 **Component:** master spectrum inspect tools (hold-click readout, peak hold/keep, trace-row controls).
 **Repro (pre-fix builds):** hold-left-click on the spectrum; look for a keep-peaks toggle; exercise the tools during playback.
@@ -276,7 +276,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-34 · Window headbar: pressing a tab or header control flashed the blue dock preview
 
-**Status:** `fixed-pending-release` — v321, PR #321 → `staging` @ `997e126` (2026-12-10); first tagged release containing it: TBD (card `t_0e25f705` done; user report 2026-12-10)
+**Status:** `fixed-pending-release` — v321, PR #321 → `staging` @ `6e041f4` (2026-12-10); first tagged release containing it: TBD (card `t_0e25f705` done; user report 2026-12-10)
 **Symptom:** pressing a tab or any header control on a window flashed the blue dock-preview overlay even when no drag was happening.
 **Component:** `src/ui.rs` — window header press handling (the dock carry is now armed on travel/hold only).
 **Repro (pre-fix builds):** press any tab/header button on a dockable window — a blue flash paints.
@@ -284,7 +284,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-35 · Settings listed "theme issues (N)" where diagnostics do not belong
 
-**Status:** `fixed-pending-release` — v323, PR #319 → `staging` @ `57ab37a` (2026-12-10); first tagged release containing it: TBD (card `t_ee4574f7` done; user report 2026-12-10)
+**Status:** `fixed-pending-release` — v323, PR #319 → `staging` @ `4f15922` (2026-12-10); first tagged release containing it: TBD (card `t_ee4574f7` done; user report 2026-12-10)
 **Symptom:** Settings ▸ GUI carried a "theme issues (N)" collapsible list (right above the latency row) — theme diagnostics do not belong in Settings; users read it as a settings feature.
 **Component:** `src/ui.rs` — Settings window; theme diagnostics moved to the status echo.
 **Repro (pre-fix builds):** open Settings ▸ GUI on a host with theme diagnostics.
@@ -292,7 +292,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-36 · Settings version row misread as "v130" (frozen dev-chain row)
 
-**Status:** `fixed-pending-release` — v325, PR #323 → `staging` @ `5e0f439` (2026-12-10); first tagged release containing it: TBD (card `t_3b671b9d` done; user report 2026-12-10)
+**Status:** `fixed-pending-release` — v325, PR #323 → `staging` @ `ededd70` (2026-12-10); first tagged release containing it: TBD (card `t_3b671b9d` done; user report 2026-12-10)
 **Symptom:** the Settings footer rendered the frozen `INTERNAL_VERSION` constant ("v130", frozen since v217 to stop renumbering churn) under the label "dev chain:", promising a chain number it no longer carried — the row read as a stale version (stale by ~191 dev passes at filing). Lineage: first mitigated at v91, frozen at v217 (card `t_e894ae51`), demoted at v262 — the freeze is only honest if the row stops claiming to be the chain.
 **Component:** `src/ui.rs` settings footer + `src/lib.rs` `INTERNAL_VERSION`.
 **Repro (pre-fix builds):** open Settings — the version row reads "v130" / a frozen dev-chain number on any current build.
@@ -300,7 +300,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-37 · Piano synth: above D6 the default piano jumped multiple octaves up
 
-**Status:** `fixed-pending-release` — v332, PR #330 → `staging` @ `feb1ab5` (2026-12-11); first tagged release containing it: TBD (card `t_a4500f4a` done; user report 2026-12-11)
+**Status:** `fixed-pending-release` — v332, PR #330 → `staging` @ `8827e42` (2026-12-11); first tagged release containing it: TBD (card `t_a4500f4a` done; user report 2026-12-11)
 **Symptom:** user report, verbatim: "Above D6, the default piano synth suddenly jumps multiple octaves up incorrectly." Every key above D6 on the built-in piano synth sounded ~4.6 octaves sharp. Root cause: the soundfont builder measured the top-zone sample's natural pitch with a candidate range that stopped below the sample's true fundamental, locked onto a noise component, and stored the wrong pitch; the player's rate law then transposed every high key from that wrong value.
 **Component:** `synths/piano.rs` sample-blob pitch data + `tools/build_piano.py` measurement.
 **Repro (pre-fix builds):** play any key above D6 (e.g. F6, C7, C8) on a track bound to the default piano synth — the pitch jumps multiple octaves up; keys at or below D6 are unaffected.
@@ -308,7 +308,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-38 · Pitch bend from the piano roll not reaching hosted plugins (re-report of KB-18)
 
-**Status:** `fixed-pending-release` — v333, PR #333 → `staging` @ `91d18b4` (2026-12-11); first tagged release containing it: TBD (card `t_497ae33c` done; user re-report 2026-12-11 of the KB-18 family)
+**Status:** `fixed-pending-release` — v333, PR #333 → `staging` @ `2e53188` (2026-12-11); first tagged release containing it: TBD (card `t_497ae33c` done; user re-report 2026-12-11 of the KB-18 family)
 **Symptom:** user re-report, verbatim (typo kept): "for some reason, pitch bend MIDI commands specifically aren't being sent to plugins and/or receieved properly; initial guess is it's caused by recent changes to pitch bend logic in the piano roll." KB-18's v297 fix was incomplete: on the first block after each plugin load the host re-announced the bend range on EVERY curve event, multiplying a dense drawn-curve stream ~7× and overflowing the per-block event pool — the overflow silently ate the bends themselves (and anything after them in the block). A float-rounding defect also announced one semitone too much range for integer-boundary curves.
 **Component:** `src/vsthost.rs` bend-range mirror (RPN0 announce) + the hosted-plugin per-block event queues.
 **Repro (pre-fix builds):** with a freshly loaded hosted instrument, draw a steep pitch curve (or a glide) on a note and play — the plugin receives little or no bend.
@@ -316,7 +316,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-39 · Project assets emptied themselves ~2 s after every recording
 
-**Status:** `fixed-pending-release` — v339, PR #337 → `staging` @ `2e7c6cd` (2026-12-12); first tagged release containing it: TBD (card `t_5aa12cff` done; user report 2026-12-11)
+**Status:** `fixed-pending-release` — v339, PR #337 → `staging` @ `abe24c9` (2026-12-12); first tagged release containing it: TBD (card `t_5aa12cff` done; user report 2026-12-11)
 **Symptom:** user report, verbatim: "Project assets instantly empty themselves soon after being added, causing the project assets to always be empty." The pinned project-assets section inferred membership from `dirty` + "file absent from the rack"; a committed take is written into the record folder inside a rack folder, so the 2 s rack fingerprint poll absorbed the file and the filter dropped the row. Loaded projects lost their takes the same way.
 **Component:** `src/ui.rs` — `rack_body` project-assets filter + the `Asset.project` membership flag (saved in the project file).
 **Repro (pre-fix builds):** record a take (or bounce / merge in the piano roll) while the record folder sits inside a rack folder; the project-assets section empties about 2 s later.
@@ -324,7 +324,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-40 · MIDI MONITOR body rendered blank when the window was too narrow (body half of KB-10)
 
-**Status:** `fixed-pending-release` — v339, PR #339 → `staging` @ `9ce8c07` (2026-12-12); first tagged release containing it: TBD (card `t_b548bab9` done; user report 2026-12-11)
+**Status:** `fixed-pending-release` — v339, PR #339 → `staging` @ `caa1a4e` (2026-12-12); first tagged release containing it: TBD (card `t_b548bab9` done; user report 2026-12-11)
 **Symptom:** user report, verbatim: "The MIDI monitor just shows empty if it doesn't have enough horizontal space to fully render everything." Each log row was one non-wrapping line; the fixed timestamp + event-name prefix (~141 px) overflowed the ~90 px stock body, so every trailing label was clipped away. KB-10 fixed the title; this is the body of the same narrow window.
 **Component:** `src/ui.rs` — `midi_msg_row` (the one row painter for the last-message frame and the log).
 **Repro (pre-fix builds):** fresh config, receive MIDI with the monitor at its stock docked width — the panel looks empty although entries exist.
@@ -332,7 +332,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-41 · Mouse wheel went to the piano roll (or timeline) through a window covering it
 
-**Status:** `fixed-pending-release` — v385, PR #393 → `staging` @ `6a272e4` (2026-12-13); first tagged release containing it: TBD (card `t_c3d6ff65` done; user report 2026-12-13)
+**Status:** `fixed-pending-release` — v385, PR #393 → `staging` @ `b646aac` (2026-12-13); first tagged release containing it: TBD (card `t_c3d6ff65` done; user report 2026-12-13)
 **Symptom:** user report, verbatim: "some subwindows are always winning, like if piano roll is open under the synth selector, scrollwheel always interacts with the piano roll instead." The roll's wheel router tested raw rect containment, not which window is on top at the pointer; the timeline Ctrl-zoom / Shift-pan claims and automation-node wheel bends had no "is a window covering me" test either.
 **Component:** `src/ui.rs` — wheel-ownership helpers (`wheel_over` / `wheel_layer_owns` / `wheel_uncovered`) used by the roll router, the global wheel pre-pass, the timeline claims and the automation manager.
 **Repro (pre-fix builds):** open the piano roll, open a synth/picker window over part of it, wheel over the picker — the roll zooms/scrolls instead.
@@ -340,7 +340,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-42 · Confirm dialogs did not block keyboard shortcuts behind them
 
-**Status:** `fixed-pending-release` — v356, PR #358 → `staging` @ `22d3c79` (2026-12-13); first tagged release containing it: TBD (card `t_e816e1c2` done; sweep finding, P3)
+**Status:** `fixed-pending-release` — v356, PR #358 → `staging` @ `67ea949` (2026-12-13); first tagged release containing it: TBD (card `t_e816e1c2` done; sweep finding, P3)
 **Symptom:** with a destructive "are you sure?" dialog open (e.g. *Remove child track?*, *Delete asset?*), Space started the transport and Delete/Backspace, Ctrl+S and clipboard keys still acted behind it — only Esc was intercepted.
 **Component:** `src/ui.rs` — `handle_shortcuts` and the piano-roll key block (both now return while a confirm is pending).
 **Repro (pre-fix builds):** trigger *Delete asset?*, press Space — playback starts behind the dialog.
@@ -348,7 +348,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 ### KB-43 · MCP `transport.set` seconds/bar silently seeked to sample 0 before the audio engine was ready
 
-**Status:** `fixed-pending-release` — v346, PR #346 → `staging` @ `3f439ea` (2026-12-12); first tagged release containing it: TBD (card `t_30d44b78` done; sweep finding, P3)
+**Status:** `fixed-pending-release` — v346, PR #346 → `staging` @ `7a16f68` (2026-12-12); first tagged release containing it: TBD (card `t_30d44b78` done; sweep finding, P3)
 **Symptom:** while the engine sample rate was unknown (boot window, or a null-audio run) `transport.set` with `seconds` or `bar` moved the playhead to sample 0 (bar N → sample N-1) and the ack echoed it as observed; `playing:true` and the sibling `clips.move` / `clips.split` position inputs already refused with `busy`.
 **Component:** `src/ui/mcp_transport.rs` — the `transport_set` rate guard, now also covering seconds/bar.
 **Repro (pre-fix builds):** call `transport.set{seconds: 5}` right after launch, before the audio engine reports a rate.
@@ -439,7 +439,7 @@ The current bug inventory for [slooper](https://github.com/actually-god/slooper)
 
 **Status:** `fixed-pending-release` — v1106, PR #858 → `staging` @ `901d7d5f` (2026-12-20); first tagged release containing it: TBD (card `t_e64e83c3` done; found by the native-synth overlap sweep `t_a17e16ce`; the fix built on the scroll containers of PR #846, v1093, merged 2026-12-20 @ `447d705d`)
 **Symptom:** at the 490×430 default window size the pad's `100` velocity value was clipped at the lower edge of the synth body. At the minimum window part of the kit pad list sat in a dead zone that no scroll position could bring into view.
-**Component:** `src/ui.rs` kit list sizing (native synth windows). The kit pad list's inner scroll area now never claims more height than the room the body offers (capped slot, `min_scrolled_height` set to match, one pad row as the floor), so the last row's readout can be scrolled fully into view. Pins `v1106_*` drive real frames at the default and minimum sizes.
+**Component:** `src/ui.rs` kit list sizing (native synth windows). The kit pad list's inner scroll area now never claims more height than the room the body offers (capped slot, `min_scrolled_height` set to match, one pad row as the floor), so the last row's readout can be scrolled fully into view. Pins `v1106_*` drive real frames at the default and minimum sizes. Since v1248 ([#1069](https://github.com/actually-god/slooper/pull/1069), `staging` only) that inner scroll area is gone: the window's single scrollbar moves the pad list.
 **Repro (pre-fix builds):** open the native `fm` synth at its default 490×430 size and look at the kit pad row — the `100` velocity is cut at the bottom edge.
 **Workaround (pre-fix builds):** none verified.
 
@@ -514,9 +514,18 @@ KB-60–KB-71 have fixes on `staging`. The repros below describe builds without 
 **Repro:** maintainer regression fixture only (see [requested check](#kb-72--mcp-tool-panic-containment-fixed-pending-release)); no ordinary tool invocation is known to trigger this on demand.
 **Workaround:** none verified for a tool panic. If a particular MCP action repeatedly closes the app, avoid that action and save before retrying.
 
+### KB-73 · Drum machine: pads that share a step play only one sound
+
+**Status:** `open` — fix in progress: [#1092](https://github.com/actually-god/slooper/pull/1092) (v1280, card `t_e7194f20`) is queued on the merge train and is not yet on `staging`.
+**Symptom:** when two or more pads have a hit on the same step, you hear only one of them: the last in pad order.
+**Component:** `src/ui.rs` — the Drum machine step clock (`drum_win_body`) starts each pad's sound separately, and the preview engine keeps only one voice.
+**Repro:** open **Drum machine** from the **Windows** menu, put hits on the same step for two pads with different sounds, then start the transport and press **play** in that window. v0.24.0 has the same playback code.
+**Workaround:** none verified.
+**Evidence limit:** reproduced by a headless test on `staging` `76df36ea` (`v1280_two_pads_on_one_step_both_sound`); not checked by ear.
+
 ## Staging merges pending release
 
-The 2026-12-22 → 12-23 merge wave: 99 commits past the previous sync baseline (`d9b563eee`); latest `staging` at this sync is `d54c86d5`, latest published release still [v0.24.0](https://github.com/actually-god/slooper/releases/tag/v0.24.0). Every merge commit below was verified present on fetched `origin/staging` (`git merge-base --is-ancestor`) — merged PR state alone was not accepted as evidence. All of these are pending the next tagged release; user-side confirmation rides the next release like the other pending-release entries, and no hardware-gated test is involved.
+The 2026-12-22 → 12-24 merge waves: 172 commits past the 12-22 sync baseline (`d9b563eee`); latest `staging` at this sync is `c739ab8e`, latest published release still [v0.24.0](https://github.com/actually-god/slooper/releases/tag/v0.24.0). Every merge commit below was verified present on fetched `origin/staging` (`git merge-base --is-ancestor`) — merged PR state alone was not accepted as evidence. All of these are pending the next tagged release; user-side confirmation rides the next release like the other pending-release entries, and no hardware-gated test is involved.
 
 | PR | What landed | Kind | Merge commit on `staging` |
 | --- | --- | --- | --- |
@@ -533,16 +542,29 @@ The 2026-12-22 → 12-23 merge wave: 99 commits past the previous sync baseline 
 | [#1041](https://github.com/actually-god/slooper/pull/1041) | Toolbar right-click opens the arranger tool picker (v1235; train #1062) | feature | `42290724` |
 | [#1060](https://github.com/actually-god/slooper/pull/1060) | Spread output shows as a stereo vectorscope (v1247; train #1062) | feature | `336ab254` |
 | [#1064](https://github.com/actually-god/slooper/pull/1064) | Live vocoder key envelopes show (v1243; train #1066) | feature | `06590037` |
+| [#1049](https://github.com/actually-god/slooper/pull/1049) | Built-in effect windows on tracks show their sidechain controls and sources (v1234; train #1082) | feature | `01160a50` |
+| [#1067](https://github.com/actually-god/slooper/pull/1067) | The FX chain window has one scrollbar (v1249; train #1068) | fix | `e429a29a` |
+| [#1070](https://github.com/actually-god/slooper/pull/1070) | Right-clicking the top bar also lists the Windows menu entries (v1255; train #1073) | feature | `b0591724` |
+| [#1072](https://github.com/actually-god/slooper/pull/1072) | The piano roll has its own icon toolbar; **Paint notes** moved there (v1254; train #1074) | change | `1103d5e3` |
+| [#1071](https://github.com/actually-god/slooper/pull/1071) | Arranger **Paint** tool places copies of the selected asset along a lane (v1252; train #1082) | feature | `d64dea62` |
+| [#1078](https://github.com/actually-god/slooper/pull/1078) | Piano-roll velocity-curve switch is now a toolbar icon (v1260; train #1084) | change | `8896bf4e` |
+| [#1075](https://github.com/actually-god/slooper/pull/1075) | **Quantize clips** tool on the main toolbar (v1253; train #1086) | feature | `e1f3efad` |
+| [#1080](https://github.com/actually-god/slooper/pull/1080) | Piano-roll quantize button is now a toolbar icon (v1256; train #1086) | change | `2e641b3c` |
+| [#1085](https://github.com/actually-god/slooper/pull/1085) | The mixer **SC** popup and cable chooser list every effect whose sidechain is on (v1276; train #1088) | fix | `4d7ec5d3` |
+| [#1069](https://github.com/actually-god/slooper/pull/1069) | Synth, sampler and Drum machine windows have one scrollbar each (v1248; train #1089) | fix | `6925d95e` |
+| [#1087](https://github.com/actually-god/slooper/pull/1087) | Right-clicking any blank part of a window header opens its menu (v1277; train #1089) | change | `2e5159f5` |
 
-Trains #1059, #1062 and #1066 landed the batches above through the merge train; each train PR passed the 3 required checks on the combined tree.
+Trains #1059, #1062, #1066, #1068, #1073, #1074, #1082, #1084, #1086, #1088 and #1089 landed the batches above through the merge train; each train PR passed the required checks on the combined tree.
 
-**Still open at this sync** (re-verified via `gh` on 2026-12-23; none is on `staging`, and none is a new KB entry):
+**Still open at this sync** (re-verified via `gh` on 2026-12-24; none of these is on `staging`):
 
 | PR | Item | State |
 | --- | --- | --- |
-| [#1049](https://github.com/actually-god/slooper/pull/1049) | Native-effect sidechain controls (v1234) | open — conflict-repaired and re-enqueued; its red-CI follow-up runs as card `t_5b437613` |
-| [#727](https://github.com/actually-god/slooper/pull/727) | File-dialogs overlap sweep — LOAD footnote min-size fix + coverage pins (v1033) | open — behind `staging`; never screened by the train |
-| [#1067](https://github.com/actually-god/slooper/pull/1067) | One scrollbar in the FX chain window (v1249) | open — new at this sync |
+| [#1092](https://github.com/actually-god/slooper/pull/1092) | Drum pads that share a step play together (v1280, KB-73) | open — queued on the train |
+| [#1083](https://github.com/actually-god/slooper/pull/1083) | Right-drag sweep delete while Paint is on (v1275) | open — merge conflict repaired, queued on the train again |
+| [#1090](https://github.com/actually-god/slooper/pull/1090) | Track menu from anywhere on the arranger track header (v1278) | open — failed its train check; repair card `t_b64123ec` running |
+| [#1091](https://github.com/actually-god/slooper/pull/1091) | Output waveform / spectrum in the Drum machine window (v1279) | open — not yet queued |
+| [#727](https://github.com/actually-god/slooper/pull/727) | File-dialogs overlap sweep — LOAD footnote min-size fix + coverage pins (v1033) | open — queued on the train, not yet screened |
 
 Open GitHub issues remain **zero**. The hardware-gated Windows real-GPU verification of BCS/vizia CLAP editor embedding stays listed under KB-2 / card `t_1ab1e074` (parked in triage; TESTING REQUESTED — needs a real-GPU Windows box).
 
@@ -577,8 +599,8 @@ The 2026-12-20 gesture audit (`t_0d6bf7f1`) used headless frames. The control-cl
 
 | Scanned item | Why it is not in the inventory |
 | --- | --- |
-| Board card `t_0c0fffb4` — end-to-end audio latency audit | Performance-measurement task, not a defect report. Now **done**: merged as PR #272 “v281: latency audit — measurement rig, pins, budget docs” (`3fcaa53`, 2026-12-07); the audit filed no new defect cards, so there is no inventory entry. |
-| Board card `t_90a3fe0c` (done) | This page's former maintenance card. A DONE card cannot be released, so its five accumulated drift scans (12-08 15:00 → 12-10 15:40) were handed to successor owner card `t_a4b1fcc1`, which performed that sync. This sync (12-23, card `t_53e13d63`) consumes the two later drift reports on the same original owner card (12-22 15:00 and 12-23 03:00). |
+| Board card `t_0c0fffb4` — end-to-end audio latency audit | Performance-measurement task, not a defect report. Now **done**: merged as PR #272 “v281: latency audit — measurement rig, pins, budget docs” (`157816c`, 2026-12-07); the audit filed no new defect cards, so there is no inventory entry. |
+| Board card `t_90a3fe0c` (done) | This page's former maintenance card. A DONE card cannot be released, so its five accumulated drift scans (12-08 15:00 → 12-10 15:40) were handed to successor owner card `t_a4b1fcc1`, which performed that sync. The 12-23 sync (`t_53e13d63`) consumed the two later drift reports on the same original owner card (12-22 15:00 and 12-23 03:00); this sync (`t_8e41adf2`) covers the 12-23 → 12-24 merges. |
 | Board card `t_71aeed6d` — SWEEP-USER full functionality sweep (done) | The test pass that *found* KB-9 … KB-15; each finding is its own inventory entry. |
 | Board cards `t_3e3621e6` (SWEEP-R2 ROLL), `t_3ddeb5b8` (SWEEP-R2 PLUGINS), `t_0e80ee5d` (SWEEP-R2 UI), `t_bf4d7793` (SWEEP-R2 PERF) (done) | The 2026-12-09 test passes that *found* KB-20 … KB-30 (KB-25 via the ROLL→PERF hand-over); each finding is its own inventory entry. The PERF sweep's observability gap (`t_e6a5b12f` — xrun count / DSP load not exposed programmatically) shipped as the v306 `backend.stats` MCP tool, PR #301 — a capability addition, not a defect. |
 | Board cards `t_366a7630`, `t_01ccae82`, `t_081378bb` (done) | Documentation refresh cards (wiki core pages, wiki workflow pages, repo docs); no defect content. |
@@ -589,15 +611,15 @@ The 2026-12-20 gesture audit (`t_0d6bf7f1`) used headless frames. The control-cl
 | Board cards `t_2fb99c86`, `t_aaa96ee4` (archived) | Review-lane card whose parent merged (v89 sampler scrollbar); and the #179 golden re-baseline work (PR #178 merged) — tracked as KB-5. |
 | Board cards `t_0b753966` / `t_f90cff4d` / `t_fdd2a34f` / `t_2e04a33a` / `t_f71d844f` / `t_1d2e9636` (THEME-1 … THEME-6, done) | The custom-theme feature series (design → engine → chrome wiring → bundled "minimal" example → authoring docs → T4 element/skin design); feature work, not defect reports — its theme DEFECTS are KB-27 … KB-30. |
 | Board cards `t_4b38360f` (movable playback bar, v296 PR #290), `t_3cb0674a` (dock corner priority, v299 PR #294), `t_d39f0571` / `t_e8ac217a` / `t_96fc12ea` / `t_d73a6666` (inter-instance routing graph: design, Linux detection, window+button, Windows adaptation — v298/v301/v318) (done) | Feature requests from the 2026-12-08 user batch, all shipped; not defect reports. |
-| Board cards `t_ef7c20a4`, `t_61687f01`, `t_d06cda58`, `t_943c0c14` (done) + `t_a4c0609e` (running) + `t_5c1e5f9c`, `t_76bb6854`, `t_1403f4be`, `t_4fd7b076`, `t_17b1db96` (blocked) — the 2026-12-10 user batch's FEATURE requests (interactable scaling on track resize, track-color prominence, modifier-key cursors, F9 mixer-window flip, per-dock geometry memory, 24-EDO font pack, THEME-7 engine, "analog" theme + patch wires, docs sweep) | Feature work, not defect reports. Four shipped since the last sync: v327, PR #326 → `staging` @ `3b08ef2` (interactables keep fixed size/position; proportional scaling survives only behind the `layout.scale_interactables` theme opt-in), v330, PR #329 → `staging` @ `e9bc198` (track color washes the whole track), v334, PR #332 → `staging` @ `9ae50c7` (modifier-key awareness), v331, PR #331 → `staging` @ `1c16099` (THEME-7 custom-element engine). One running, five blocked at sync; the batch's DEFECT cards are KB-31 … KB-36, and the 2026-12-11 user bugs are KB-37 … KB-38. |
+| Board cards `t_ef7c20a4`, `t_61687f01`, `t_d06cda58`, `t_943c0c14` (done) + `t_a4c0609e` (running) + `t_5c1e5f9c`, `t_76bb6854`, `t_1403f4be`, `t_4fd7b076`, `t_17b1db96` (blocked) — the 2026-12-10 user batch's FEATURE requests (interactable scaling on track resize, track-color prominence, modifier-key cursors, F9 mixer-window flip, per-dock geometry memory, 24-EDO font pack, THEME-7 engine, "analog" theme + patch wires, docs sweep) | Feature work, not defect reports. Four shipped since the last sync: v327, PR #326 → `staging` @ `8400594` (interactables keep fixed size/position; proportional scaling survives only behind the `layout.scale_interactables` theme opt-in), v330, PR #329 → `staging` @ `9e25795` (track color washes the whole track), v334, PR #332 → `staging` @ `c9ccbe2` (modifier-key awareness), v331, PR #331 → `staging` @ `84c2a23` (THEME-7 custom-element engine). One running, five blocked at sync; the batch's DEFECT cards are KB-31 … KB-36, and the 2026-12-11 user bugs are KB-37 … KB-38. |
 | 2026-12-11 → 12-13 user-batch FEATURE / gap cards, all merged and done: `t_7915a9b0` (main-GUI horizontal timeline scrollbar, v340, PR #340), `t_8d973f5d` (docked MIDI BINDINGS grows to any size, v342, PR #342), `t_fee57d58` (dock-corner owner chips; per-corner independence verified by a 16-configuration probe, no defect found, v344, PR #345), `t_d6c53d5c` (piano-roll Ctrl+X, v359, PR #360), `t_7cc00c74` (Delete/Backspace reach bound rows, automation nodes, drum steps, roll glides, v365, PR #369), `t_07fb45bd` (arrow-key nudge, v363, PR #367), project undo/redo (v377, PR #365), roll Shift+drag paint / Shift+RMB sweep (v386, PR #396), velocity-lane curve-draw (v382, PR #392), analog-theme patch cables / skins (PRs #377, #395, #397), and the 2026-12-13 batch's analog overhaul S1–S7 + custom snap fractions a–e (analog: clip/layer #399, seam vars #404, paint[]/replace #412, replacing skins #427, knob-seam #419, data tokens #403, spectrum/meter skins #424; snap: unit math #400, config #406, header entry #411, roll/dock selectors #416, delete #417 — v388–v398, all merged 2026-12-13 → 12-14) | Feature requests and capability gaps, not defect reports; the page does not track them. Their wording lives in `docs/USAGE.md` and `CHANGELOG.md`. |
 | 2026-12-13 batch's bug-finding half: 13 audit-hunt cards — cables `t_3bc6be68`, analog-theme `t_cae9834b`, wheel `t_ef96e5e5`, roll-edit `t_380a1b3a`, snap-fractions `t_9ef28133`, UI bugs `t_2d36976f`, UI optimization `t_487d3e50`, UI deprecated `t_0d321c65`, UI gaps `t_962b403b`, cfg bugs `t_870d7319`, cfg optimization `t_27684321`, cfg deprecated `t_07c697ad`, cfg gaps `t_d27c0a7f` — all done | Report-only hunts: every finding was filed as its own `refind-*` fix card, not as a KB entry. Per the refind-docs ruling (card `t_25a7d6d0`), shipped refind fixes join this inventory once merged. At this sync the 38 refind cards listed on `t_25a7d6d0` plus four related fix cards are all done (board-verified). The 2026-12-17 → 12-19 resync adds the user-visible fixes named on the scrum-master drift scan — KB-44 … KB-50 (#777, #779, #772, #776, #782, #755 + #759, #770). The 2026-12-20 resync adds the two merged UI-sweep fixes (KB-52, KB-53) and the sweep's finding KB-54 (fixed by #858, resynced 2026-12-20 later the same day). The wave's earlier-merged fixes (e.g. #693, #694, #696, #700, #702, #714, #484 / #493 / #494, all merged 2026-12-14 → 12-16) are outside this resync's scope and are not individually inventoried here. An unmerged fix PR is not evidence of a fix on staging. |
 | Hardening / hygiene PRs after #333 (#357 + #387 theme-overlay and `theme::resolve` panic guards, #380 audio-picker memoisation, #378 NSIS GPL-2.0 license page, #348 rpm leg on a supported Fedora, plus dead-code, dedup and CI-guard refactors) | No user-visible defect: internal robustness, performance or packaging. |
 | Board card `t_1006bee6` (done) | Branch-sync housekeeping: `main` carried v291–v293 (the MCP slices) that `staging` lacked; resolved by the v311 back-merge (PR #307). Repo hygiene, no user-facing defect. |
 | Board card `t_9308b6a8` (done) | Same-day regression caught on `staging`: the PR #310 (v314) merge clobbered the v313 master-chain MCP surface; restored by PR #313 the same day. Internal to the integration branch, fixed within hours, no released-build impact. |
-| GitHub issues + PRs | **Zero open issues**; **3 open PRs** at this sync — #1067, #1049, #727 (all listed in the staging-merges section; none is a new KB entry). #179 remains recorded under KB-5. Test-only refactors (#986, #989, #990, #1001), the #983 allocation improvement and the #905 header feature are not new defect entries. |
-| `CHANGELOG.md` | Rechecked at `staging` `d54c86d5`; no dedicated Known Issues section. The latest published release is [v0.24.0](https://github.com/actually-god/slooper/releases/tag/v0.24.0) (2026-11-25 UTC); `main` `a8217cae` is a post-tag commit, not the version of record. |
-| Board snapshot (12-23: 1226 done / 23 blocked / 7 running / 2 triage per `hermes kanban stats`; archived not counted) | The MCP repair is tracked under KB-72, with app-hook verification still requested. The native-GPU check remains KB-2. The pristine sample Reset follow-up (#1017) has landed on `staging` — see the staging-merges section. |
+| GitHub issues + PRs | **Zero open issues**; **5 open PRs** at this sync — #1092, #1091, #1090, #1083, #727 (all listed in the staging-merges section; #1092 is the KB-73 fix). #179 remains recorded under KB-5. #1076 (Windows CI split into two shards), test-only refactors (#986, #989, #990, #1001), the #983 allocation improvement and the #905 header feature are not defect entries. |
+| `CHANGELOG.md` | Rechecked at `staging` `c739ab8e`; no dedicated Known Issues section. The latest published release is [v0.24.0](https://github.com/actually-god/slooper/releases/tag/v0.24.0) (2026-11-25 UTC); `main` `a8217cae` is a post-tag commit, not the version of record. |
+| Board snapshot (12-24: 1251 done / 15 blocked / 3 running / 1 todo / 1 triage per `hermes kanban stats`; archived not counted) | KB-73 is tracked on `t_e7194f20` (#1092). The MCP repair is tracked under KB-72, with app-hook verification still requested. The native-GPU check remains KB-2 / `t_1ab1e074` (TESTING REQUESTED). |
 
 ## Known flaky tests & host quirks
 
@@ -622,7 +644,7 @@ Verification runs that hit one of these should re-run solo/in-isolation before b
 The exact verification each entry needs to close, per the [host-limitation protocol](#host-limitation-protocol).
 
 ### KB-1 — child-track dividers (fixed-pending-release)
-1. Merge half — **done**: PR #271 merged 2026-12-07 as `264061c` (v280); CI was 3/3 green on the PR head (Linux lib+clippy, Windows MSVC full suite, gnullvm cross-check).
+1. Merge half — **done**: PR #271 merged 2026-12-07 as `182effa` (v280); CI was 3/3 green on the PR head (Linux lib+clippy, Windows MSVC full suite, gnullvm cross-check).
 2. **Requested user-side confirmation** (same bucket as KB-3/KB-4): visual check on **both** OSes at the next tagged release (or on a current `main` build) — a project with child lanes shows visibly wider child dividers, and the top-track separator is restored to its pre-v275 hairline. Any residual behavior → new bug report.
 3. **Who closes:** this page flips KB-1 to released at the next tag together with KB-3/KB-4; the user retest rides along.
 
@@ -756,6 +778,10 @@ These fixes are on `staging`; the [combined tree passed all three required CI ch
 - Maintainers: on a build containing #579, run `cargo test v830_mcp_tool_panic_hook_stands_down_inside_the_firewall`. Verify on Linux and Windows that both MCP error handlers work under the app's panic-hook policy: a fixture panic returns `-32000`, a subsequent request gets a response, and ordinary panic handling outside MCP is unchanged. A test of `catch_unwind` alone does not cover the app hook.
 - The [train CI run](https://github.com/actually-god/slooper/actions/runs/51085265374) passed all three required checks. Record the app-hook verification and tested commit on the repair card separately.
 
+### KB-73 — drum hits on the same step (open)
+- Waiting on [#1092](https://github.com/actually-god/slooper/pull/1092) to reach `staging`. Then, on a build containing it, on **both** Linux and Windows: put two pads with clearly different sounds on one step and press play. Both should be heard, each at its own velocity. Auditioning one rack file and then another should still replace the first.
+- Not part of this fix: a later step still cuts off the tail of the step before it.
+
 ### KB-19 — spectrum update rate / low-frequency response (fixed-pending-release)
 - Both halves are pin-covered and CI-green (v294 PR #288; v326 PR #325 — Windows-native full suite with the 10 new/retargeted pins log-verified individually on MSVC). Requested user-side confirmation at the next tagged release (or on a current `staging` build): on a bass-heavy mix the low bands respond as fast as the highs (bass bursts surface in ~0.5 s, not ~1.4 s). This page flips KB-19 to released at the next tag.
 
@@ -789,10 +815,10 @@ HunterPC (the development host) is Linux-only, and its CI runners are GPU-less. 
 
 ## Maintenance
 
-**Last synced:** 2026-12-23 15:50 EST — resync `t_53e13d63`, from the two unworked drift reports on `t_90a3fe0c` (12-22 15:00, 12-23 03:00) plus a full live re-verification. Snapshot: 0 open issues; 3 open PRs (#1067, #1049, #727); `origin/staging` @ `d54c86d5`, `origin/main` @ `a8217cae`, latest published tag `v0.24.0`; board 1226 done / 23 blocked / 7 running / 2 triage (stats source; archived not counted). Previous wiki revision: `dfddc07` (`t_210d5300`).
+**Last synced:** 2026-12-24 04:24 EST — resync `t_8e41adf2`, measured against `origin/staging` @ `c739ab8e`. Snapshot: 0 open issues; 5 open PRs (#1092, #1091, #1090, #1083, #727); `origin/main` @ `a8217cae`, latest published tag `v0.24.0`; board 1251 done / 15 blocked / 3 running / 1 todo / 1 triage (stats source; archived not counted). Previous wiki revision: `d81b2d6` (`t_53e13d63`).
 
-**Sync history:** 2026-12-23 (`t_53e13d63`): recorded the 12-22 → 12-23 staging merge wave (#1016, #1017, #1031, #1035, #1039, #1041, #1054, #1055, #1056, #1058, #1060, #1061, #1064 + trains #1059/#1062/#1066) in a new staging-merges section, moved #1017 from queued to landed, refreshed the open-PR list (#1067/#1049/#727), the board snapshot and all stamps; 2026-12-22 (`t_210d5300`): marked KB-72 and the KB-58 hover follow-up fixed pending release, recorded the #566 keyboard follow-up and the #1017 Reset queue state, and refreshed the snapshot; 2026-12-22 (`t_b276cf21`): recorded #1007 on `staging`, added open KB-72, and refreshed the snapshot; 2026-12-22 (`t_11e058c2`): marked KB-63–KB-70 fixed pending release, recorded the F10 preview-length disclosure, and refreshed the snapshot; 2026-12-22 (`t_a9e7b917`): reconciled KB-55–KB-59 and the sample-editor checks, added KB-60–KB-71 from the verified drift, and refreshed the snapshot; 2026-12-20 native instrument alignment resync (`t_f20c47a1`): added KB-59 with the headless baseline and local fix check; refreshed completeness and snapshots; 2026-12-20 resync per the sample-editor audit (owner card `t_9cd69d80`): KB-55 … KB-58 added `open`; requested-tests block and pending-verification table added; completeness, open-PR and board-count snapshots refreshed; stamps refreshed; 2026-12-20 resync per the KB-54 fix merge (owner card `t_bda7c5bf`): KB-54 moved `open` → `fixed-pending-release` (v1106 / PR #858); requested-tests block updated; open-PR and board-count snapshots + completeness rows refreshed; stamps refreshed; 2026-12-20 resync per the 12-19 → 12-20 sweep fixes (owner card `t_cb28d967`): KB-52 / KB-53 added `fixed-pending-release` (v1083 / PR #822, v1086 / PR #825), KB-54 added `open`; requested-tests blocks added; flaky-table row for the PR #829 test fix; open-PR and board-count snapshots + completeness rows refreshed; stamps refreshed; 2026-12-19 resync per the 12-19 Space Echo caption-overlap fix (owner card `t_cb1e7b59`): KB-51 added `fixed-pending-release` (v1068 / PR #797); requested-test note added; open-PR and board-count snapshots + completeness rows refreshed; stamps refreshed; 2026-12-19 resync per the 12-17 → 12-19 merged fixes (owner card `t_e91b6e05`): KB-44 … KB-50 added `fixed-pending-release`; requested-tests block added; refind-wave completeness row, open-PR and board-count snapshots refreshed; stamps refreshed; 2026-12-17 resync per the 2026-12-13 batch (owner card `t_21fe6a8e`): no entry moved (no tag since v0.24.0; the batch's 12 PRs are features; its audit findings are in-flight refind work); completeness proof extended (analog overhaul S1–S7 + snap fractions a–e; sweep half named with its 13 hunt cards); open-PR / board-count / tool-count snapshots refreshed; `v358_cables_density_fallback_and_budget` added to the flaky table; stamps refreshed; 2026-12-14 resync per the 2026-12-11 → 12-13 batch (owner card `t_b896825b`): KB-39 … KB-43 added as `fixed-pending-release`, KB-10 follow-up pointer, completeness table + stamps refreshed; 2026-12-13 batch verdict check (stamp only, no entry moves — superseded by the 12-14 resync); 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed); 2026-12-08 ~12:20 EST resync per the 12-08 03:00/06:00/09:00 scans (sweep-era findings KB-9 … KB-15 added as fixed-pending-release; KB-16 added as `partial`; completeness table extended; stamps refreshed); 2026-12-10 ~16:30 EST resync per the accumulated 12-08 15:00 → 12-10 15:40 drift scans (successor owner card `t_a4b1fcc1`): KB-17 … KB-36 added (sweep-era + 12-08/12-10 user-batch defects; all `fixed-pending-release` except KB-19 `partial` and KB-33 `open`); KB-14 extended with the v316 paint-pass follow-up; KB-16 → `fixed-pending-release` (all MCP slices + gap cards merged, 68 tools); completeness table extended; stamps refreshed; 2026-12-11 ~08:40 EST resync per the scrum-master drift scan (owner card `t_d9595c62`): KB-37 (piano D6 octave jump) + KB-38 (pitch-bend re-report of the KB-18 family) added as `fixed-pending-release` (v332 / v333, both merged 2026-12-11); KB-19 → `fixed-pending-release` (deep-band half v326, PR #325); KB-33 → `fixed-pending-release` (audit fix v328, PR #327 + frame-cost follow-up v329, PR #328); KB-18 carries the re-report pointer; completeness table + stamps refreshed.
+**Sync history:** 2026-12-24 (`t_8e41adf2`): added open KB-73 and its requested check; recorded #1049, #1067, #1069, #1070, #1071, #1072, #1075, #1078, #1080, #1085 and #1087 as landed on `staging`; refreshed the open-PR list, snapshot and stamps; replaced merge hashes that predate the 2026-12-16 history rewrite with the matching current commits; 2026-12-23 (`t_53e13d63`): recorded the 12-22 → 12-23 staging merge wave (#1016, #1017, #1031, #1035, #1039, #1041, #1054, #1055, #1056, #1058, #1060, #1061, #1064 + trains #1059/#1062/#1066) in a new staging-merges section, moved #1017 from queued to landed, refreshed the open-PR list (#1067/#1049/#727), the board snapshot and all stamps; 2026-12-22 (`t_210d5300`): marked KB-72 and the KB-58 hover follow-up fixed pending release, recorded the #566 keyboard follow-up and the #1017 Reset queue state, and refreshed the snapshot; 2026-12-22 (`t_b276cf21`): recorded #1007 on `staging`, added open KB-72, and refreshed the snapshot; 2026-12-22 (`t_11e058c2`): marked KB-63–KB-70 fixed pending release, recorded the F10 preview-length disclosure, and refreshed the snapshot; 2026-12-22 (`t_a9e7b917`): reconciled KB-55–KB-59 and the sample-editor checks, added KB-60–KB-71 from the verified drift, and refreshed the snapshot; 2026-12-20 native instrument alignment resync (`t_f20c47a1`): added KB-59 with the headless baseline and local fix check; refreshed completeness and snapshots; 2026-12-20 resync per the sample-editor audit (owner card `t_9cd69d80`): KB-55 … KB-58 added `open`; requested-tests block and pending-verification table added; completeness, open-PR and board-count snapshots refreshed; stamps refreshed; 2026-12-20 resync per the KB-54 fix merge (owner card `t_bda7c5bf`): KB-54 moved `open` → `fixed-pending-release` (v1106 / PR #858); requested-tests block updated; open-PR and board-count snapshots + completeness rows refreshed; stamps refreshed; 2026-12-20 resync per the 12-19 → 12-20 sweep fixes (owner card `t_cb28d967`): KB-52 / KB-53 added `fixed-pending-release` (v1083 / PR #822, v1086 / PR #825), KB-54 added `open`; requested-tests blocks added; flaky-table row for the PR #829 test fix; open-PR and board-count snapshots + completeness rows refreshed; stamps refreshed; 2026-12-19 resync per the 12-19 Space Echo caption-overlap fix (owner card `t_cb1e7b59`): KB-51 added `fixed-pending-release` (v1068 / PR #797); requested-test note added; open-PR and board-count snapshots + completeness rows refreshed; stamps refreshed; 2026-12-19 resync per the 12-17 → 12-19 merged fixes (owner card `t_e91b6e05`): KB-44 … KB-50 added `fixed-pending-release`; requested-tests block added; refind-wave completeness row, open-PR and board-count snapshots refreshed; stamps refreshed; 2026-12-17 resync per the 2026-12-13 batch (owner card `t_21fe6a8e`): no entry moved (no tag since v0.24.0; the batch's 12 PRs are features; its audit findings are in-flight refind work); completeness proof extended (analog overhaul S1–S7 + snap fractions a–e; sweep half named with its 13 hunt cards); open-PR / board-count / tool-count snapshots refreshed; `v358_cables_density_fallback_and_budget` added to the flaky table; stamps refreshed; 2026-12-14 resync per the 2026-12-11 → 12-13 batch (owner card `t_b896825b`): KB-39 … KB-43 added as `fixed-pending-release`, KB-10 follow-up pointer, completeness table + stamps refreshed; 2026-12-13 batch verdict check (stamp only, no entry moves — superseded by the 12-14 resync); 2026-12-06 ~18:10 EST first publish (wiki `0126c77`); 2026-12-07 ~03:25 EST drift resync per the scrum-master step-7 scan (KB-1 → `fixed-pending-release` via PR #271; latency-audit row → done via PR #272; stamps refreshed); 2026-12-08 ~12:20 EST resync per the 12-08 03:00/06:00/09:00 scans (sweep-era findings KB-9 … KB-15 added as fixed-pending-release; KB-16 added as `partial`; completeness table extended; stamps refreshed); 2026-12-10 ~16:30 EST resync per the accumulated 12-08 15:00 → 12-10 15:40 drift scans (successor owner card `t_a4b1fcc1`): KB-17 … KB-36 added (sweep-era + 12-08/12-10 user-batch defects; all `fixed-pending-release` except KB-19 `partial` and KB-33 `open`); KB-14 extended with the v316 paint-pass follow-up; KB-16 → `fixed-pending-release` (all MCP slices + gap cards merged, 68 tools); completeness table extended; stamps refreshed; 2026-12-11 ~08:40 EST resync per the scrum-master drift scan (owner card `t_d9595c62`): KB-37 (piano D6 octave jump) + KB-38 (pitch-bend re-report of the KB-18 family) added as `fixed-pending-release` (v332 / v333, both merged 2026-12-11); KB-19 → `fixed-pending-release` (deep-band half v326, PR #325); KB-33 → `fixed-pending-release` (audit fix v328, PR #327 + frame-cost follow-up v329, PR #328); KB-18 carries the re-report pointer; completeness table + stamps refreshed.
 
-**How this page is maintained:** the scrum-master cron `b7d226d11178` scans the board for drift every 3 hours and routes refreshes through the CURRENT Known-Bugs owner card — a DONE owner card cannot be released, so each resync cycle files a successor (chain so far: `t_90a3fe0c` → `t_a4b1fcc1` → `t_d9595c62` → `t_b896825b` → `t_21fe6a8e` → `t_e91b6e05` → `t_cb1e7b59` → `t_cb28d967` → `t_bda7c5bf` → `t_9cd69d80` → `t_f20c47a1` → `t_a9e7b917` → `t_11e058c2` → `t_b276cf21` → `t_210d5300` → `t_53e13d63`); the product-services worker is the sole writer of this page. Humans may also comment on the current owner card to request a refresh — or open a [GitHub issue](https://github.com/actually-god/slooper/issues) for anything missing or stale here.
+**How this page is maintained:** the scrum-master cron `b7d226d11178` scans the board for drift every 3 hours and routes refreshes through the CURRENT Known-Bugs owner card — a DONE owner card cannot be released, so each resync cycle files a successor (chain so far: `t_90a3fe0c` → `t_a4b1fcc1` → `t_d9595c62` → `t_b896825b` → `t_21fe6a8e` → `t_e91b6e05` → `t_cb1e7b59` → `t_cb28d967` → `t_bda7c5bf` → `t_9cd69d80` → `t_f20c47a1` → `t_a9e7b917` → `t_11e058c2` → `t_b276cf21` → `t_210d5300` → `t_53e13d63` → `t_8e41adf2`); the product-services worker is the sole writer of this page. Humans may also comment on the current owner card to request a refresh — or open a [GitHub issue](https://github.com/actually-god/slooper/issues) for anything missing or stale here.
 
 **Sync procedure (for the worker):** re-scan all five sources — (1) open GitHub issues + PRs, (2) every non-done board card, (3) `docs/WINDOWS-PORT.md` deferred/manual-verification items, (4) `docs/host-notes.md` + the dev-ledger known-flake entries, (5) `CHANGELOG.md` known-issue notes — update entries, keep stable IDs (never reuse a retired one), move finished entries out of `open`, refresh the stamp above and here, then push the wiki.
