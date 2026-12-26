@@ -32,7 +32,8 @@ MSVC Build Tools to link; see [Install](Install).
    #[no_mangle] pub extern "C" fn slooper_effect_info() -> *const EffectInfoV1 { &DESC }
    ```
 
-4. **Rescan effects** (chain window) — it appears in **+ effect**.
+4. **Rescan** (in the chain window's effects-folder row) — it appears in
+   **+ effect**.
    Compile errors show up in the chain window, verbatim. You can also
    dry-run in the folder: `rustc --edition 2021 --crate-type cdylib
    myfuzz.rs`.
@@ -86,6 +87,18 @@ the same rules are your test oracle — see
   `{plugin}-{name}.json` in `user presets/`, labels exactly matching
   your parameter labels, values in your native units.
 
+### A display above the automatic sliders
+
+To keep the automatic controls and add a plot, export
+`slooper_effect_viz` instead of a full GUI. It uses the same table and
+callbacks, and slooper draws it between the preset row and the sliders.
+Sixteen bundled effects do this; **Compressor** and **Delay** are good
+examples. The `level_history` module in `effect_api.rs` keeps three seconds
+of input, output, key and gain-reduction levels for you. If a script exports
+both symbols, only `slooper_effect_gui` is used.
+
+This export, and everything marked *new* below, needs v0.25.0.
+
 ### Custom GUIs (effects only)
 
 To provide a custom editor, export the optional `slooper_effect_gui`
@@ -96,12 +109,13 @@ vocabulary of drawing and interaction calls; when the user changes
 something you push values with `set_param(k, v)` — the same params
 `process` reads — and the audio follows. Allocation is fine in GUI code,
 but the audio state belongs to the audio thread: read it only through
-atomics you placed in it.
+atomics you placed in it. *New:* `gui_wheel` reads the mouse wheel over your
+canvas; call `gui_use_wheel` when you act on it so the window doesn't scroll.
 
 Six bundled effects are examples of working scripted editors: **Parametric
 EQ** (draggable log-axis curve with a live spectrum), **Wave Shaper**
 (curve editor), **Auto Pan**, **pitch shifter**, **Echo + Reverb**, and
-**stereo spread**. Convolver uses the automatic parameter editor.
+**stereo spread**. The other effects use the automatic editor.
 Script **synths** have no custom GUI hook: their parameters get the
 automatic sliders window.
 
@@ -137,15 +151,17 @@ only it knows: `load_asset` (a rack sample, for samplers), the sampler's
 key map, loop, trim and crossfade data, and **`tune_key`** — the exact
 pitch of a key in the current [EDO tuning](Tuning-and-Pitch). Call
 `slooper_vnote(note)` (it wraps `tune_key`) instead of assuming 12-tone
-equal temperament and your synth plays microtonal for free. The table
+equal temperament and your synth plays microtonal for free. *New:*
+`load_env` returns a recording's envelope, and `slooper_a4_hz()` gives the
+A4 reference to use in place of a fixed 440. The table
 only ever grows at the tail, so older scripts keep working.
 
 ## Where to go deeper
 
 - the contract sources (the exact files your script `include!`s, kept
   current by the app):
-  [`effects/effect_api.rs`](https://github.com/actually-god/slooper/blob/main/effects/effect_api.rs),
-  [`synths/synth_api.rs`](https://github.com/actually-god/slooper/blob/main/synths/synth_api.rs)
+  [`effects/effect_api.rs`](https://github.com/actually-god/slooper/blob/staging/effects/effect_api.rs),
+  [`synths/synth_api.rs`](https://github.com/actually-god/slooper/blob/staging/synths/synth_api.rs)
 - the suite protocol essay:
   [docs/EFFECT-SUITE.md](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md)
 - hosted-plugin and synth-hosting internals:
@@ -155,6 +171,10 @@ only ever grows at the tail, so older scripts keep working.
 
 <!--
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
+2026-12-26 (t_52d306e8), staging 5b028d32: 16 slooper_effect_viz exports, 6
+slooper_effect_gui exports, gui_wheel/gui_use_wheel effect_api.rs:510-522,
+level_history :848, load_env/a4_hz synth_api.rs:220-233; none are on
+origin/main (v0.24.0). Rescan button src/ui.rs:48550.
 Audited against origin/main 1931719.
 - Effect ladder v1..v4 + exports + prefix-compatible structs:
   effects/effect_api.rs:87 SLOOPER_EFFECT_ABI=1, :167 V2 (process_sc), V3

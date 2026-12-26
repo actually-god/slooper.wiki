@@ -58,6 +58,8 @@ On the grid toolbar, toggle **loop**. Mode dropdown options:
 - **area** — two **bright yellow handles** appear on the ruler; drag them to
   any bars and it loops exactly there.
 
+With **loop** off, playback rolls on past the last clip until you press STOP.
+
 ## 5. Record your first take
 
 1. Press **REC** on a track strip (it flips to **STOP**; `R` works on the

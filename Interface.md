@@ -6,7 +6,7 @@ that make the layout fast.
 
 | Region | What's in it |
 | --- | --- |
-| **Top bar** | ☰ settings · app name + public **version** · status/echo strip · **PLAY/STOP** · **REC GROUP** master (greyed, with its reason on hover, until you join a [record group](Recording#record-groups)) · **LOOP REC** · **COUNT-IN** · **FOLLOW** (keeps the playhead in view) · `bar.beat` position · **METRO** (reads **STOP** while the click is on) + bpm + beats/measure · **+ time** ([time sections](#time-sections)) · **Windows** menu · **Load / Save as / Save / Export** — as the window narrows the grid and view controls fold into a **More…** popup; nothing ever clips |
+| **Top bar** | ☰ settings · app name + public **version** · status/echo strip · **PLAY/STOP** · **REC GROUP** master (greyed, with its reason on hover, until you join a [record group](Recording#record-groups)) · **LOOP REC** · **COUNT-IN** · **FOLLOW** (keeps the playhead in view) · `bar.beat` position · **METRO** (lit while the click is on) + bpm + beats/measure · **+ time** ([time sections](#time-sections)) · **Windows** menu · **Load / Save as / Save / Export** — as the window narrows the grid and view controls fold into a **More…** popup; nothing ever clips |
 | **Left panel** | the [asset rack](#the-asset-rack); ☰ also docks the settings panel beside it |
 | **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **✎ Automation** (curve editor) · **♫ Piano roll** · **MIX** (flips the mixer between strips and columns, also `F9`) · zoom slider · icon tools (right-click the toolbar to choose which ones show) |
 | **Timeline** | pinned ruler with bar numbers (click/drag scrubs; loop handles live here) + one block per track: lanes, clips, a **high-contrast divider at every child-lane boundary**, hairline separators between tracks, one red playhead line across everything |
@@ -24,7 +24,7 @@ checkmark:
 | Window | Opens from | What's in it |
 | --- | --- | --- |
 | **MASTER OUT** | Windows menu, `Ctrl+K` → *master* | the master channel: **FX · N** (its own effect chain), master volume, peak L/R + clip LED, LUFS/LRA readouts, the spectrum with inspect + peak hold |
-| **FX chain** (per track, and for MASTER) | the strip's **FX** chip / **FX · N** | ordered slots: script effects and hosted plugins, move/mute/remove, per-slot **SC** override, the effects-folder and plugin-folder controls |
+| **FX chain** (per track, and for MASTER) | the strip's **FX** chip / **FX · N** | ordered slots: script effects and hosted plugins, move/mute/remove, the effects-folder and plugin-folder controls |
 | **Synth / synth sliders** (per track) | the strip's **♪** picker | the bound instrument's parameters |
 | **Plugin parameters / editor** | a chain slot | the plugin's own window (VST3/CLAP editors, or the automatic parameter window as the honest fallback) |
 | **Drum machine** | Windows menu | pad grid + velocity grid, kit bar, per-pad sound import |
@@ -74,6 +74,14 @@ meter or remove the section. The grid, metronome and hosted plugins follow.
 Right-click a clip and click **Follow tempo** to switch it between **Time**
 (plays at its own speed) and **Rhythm** (stretches to stay on the grid).
 
+## Automation curves
+
+Open **✎ Automation** and pick what the curve drives with **Select value…**.
+Click to add a point and drag to move it, or hold **Z** and drag to draw a
+curve. Select a point after the first to choose its **curve type**. With the
+pointer over the canvas, `Ctrl+C` / `Ctrl+X` / `Ctrl+V` copy, cut and paste the
+selected point.
+
 ## Tracks and lanes in the timeline
 
 - Tracks sit flush: a hairline separator between blocks is the only gap, and
@@ -100,6 +108,11 @@ Right-click a clip and click **Follow tempo** to switch it between **Time**
 - **Paint**: select a rack asset, hold **Shift** and drag along a lane to lay
   copies end to end. **Shift + right-drag** deletes every clip you cross.
   Each stroke is one undo step.
+- **Nudge**: `←` / `→` move the selected clips one snap step (one sample with
+  snap off); add **Shift** for a whole bar.
+- **Snap to any fraction**: at the bottom of the **snap** or **quantize** list,
+  type a number after **1 /** and press Enter. Saved fractions appear in every
+  snap and quantize list.
 - **Undo**: `Ctrl+Z` / `Ctrl+Shift+Z` cover clip, lane, tempo, track-name and
   binding edits, up to 100 steps. Loading a project clears the history.
 - **Select tracks** by clicking their headers (grid or mixer strip).

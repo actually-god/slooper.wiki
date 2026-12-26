@@ -75,7 +75,7 @@ editable dots faintly.
   snaps its pitch to 100-cent steps; grabbing a dot on an unselected
   note selects *and* grabs in one press. **Alt+Z** + drag warps the whole
   curve. A grabbed dot pops up a **curve type** selector (straight /
-  settle / rush) at the window's bottom, and the **wheel over the dot**
+  settle / rush) in the toolbar row, and the **wheel over the dot**
   bends its curvature ±0.1 per notch — the same law as the automation
   editor's nodes.
 - **Clear:** **Shift+right-click** clears just the curve and keeps the

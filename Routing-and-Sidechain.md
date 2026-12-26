@@ -100,8 +100,7 @@ what *that one effect* listens to. An empty pick means "use
 the track's SC row"; a pick makes the effect's list **exclusive** (the
 track-level picks stop contributing to that slot); **track row** hands it
 back. The status line echoes `sc "<effect>" listens to track N on/off`.
-The chain window itself no longer edits sidechain — it shows a read-only
-line listing what is keyed where and points at the mixer's **SC**.
+The chain window has no sidechain controls; use the mixer's **SC**.
 
 ### What gets keyed
 

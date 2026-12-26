@@ -109,6 +109,11 @@ notes instead and the transport keys stay quiet until focus leaves the roll.
 - **Apply Selection** — commits; remembered and re-applied every launch and on
   graph rebuilds. **disconnect all** clears the wiring (silent until you apply
   again). The section also reports the live xrun count.
+- **Routing Graph** — opens a window with your audio devices and any other
+  running slooper. With JACK it also draws the connections; with WASAPI, Windows
+  doesn't report them.
+- **N disabled devices hidden** (Linux) — sound cards that are switched off in
+  the system. Expand it and press **Enable** to turn one on.
 
 ## AUDIO BACKEND *(Windows only)*
 

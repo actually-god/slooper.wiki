@@ -1,6 +1,6 @@
 Building slooper from source is a stable-Rust `cargo build` away. The same
 commands run on both platforms; CI runs them (plus the full test suites) on
-every push to `main` and every PR.
+every push to `main` or `staging` and every PR.
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ cargo build --release
 ./target/release/slooper        # Windows: target\release\slooper.exe
 ```
 
-The release profile enables LTO and strips symbols; the binary is **~22 MB**
+The release profile enables LTO and strips symbols; the binary is **~26 MB**
 (the unwind tables are load-bearing — `panic = "unwind"` since v42, never
 `abort`, because the plugin firewall catches C++ throws through Rust frames).
 First launch seeds the bundled 808 pack, effect scripts and synth scripts and
@@ -58,7 +58,7 @@ To get the menu entry and icon too (system-wide install):
 ```sh
 sudo install -Dm755 target/release/slooper /usr/bin/slooper
 sudo install -Dm644 slooper.desktop /usr/share/applications/slooper.desktop
-sudo install -Dm644 assets/icon.png /usr/share/icons/hicolor/256x256/apps/slooper.png
+sudo cp -r assets/icons/hicolor /usr/share/icons/
 ```
 
 ## Test
@@ -66,14 +66,14 @@ sudo install -Dm644 assets/icon.png /usr/share/icons/hicolor/256x256/apps/sloope
 Use the two tiered gates rather than a raw `cargo test`:
 
 ```sh
-scripts/test-quick.sh     # dev loop, ~2 min: fast lib pins + gnullvm check + clippy
+scripts/test-quick.sh     # dev loop, several minutes: fast lib tests + clippy for both OSes
 scripts/test-full.sh      # release gate: fast + the slow tier in an isolated process
                           # + live-JACK e2e + doctests + clippy-zero
 ```
 
 `cargo clippy --all-targets` must print **zero** warnings (lib, bin, examples,
 tests) — that is the repo standard, and a grep of only `^error` will lie to
-you. The suite is ~2,000 test functions; `.cargo/config.toml` pins
+you. The suite is ~4,000 test functions; `.cargo/config.toml` pins
 `RUST_TEST_THREADS=1` because the tests swap process environment, so never
 pass `--test-threads>1` to a direct test-binary run.
 
@@ -104,7 +104,9 @@ Notes that match CI:
 | `vendor/` | in-tree patched/extra crates: `vst2/` (see `VENDOR-NOTES.md`), `vst3-host/`, `clap-headers/`, `winit/` |
 | `tests/` | e2e suite + packaging regression test |
 | `examples/` | probe/audit binaries — `mcp_tool_dump` prints the live MCP tool table |
-| `scripts/` | `test-quick.sh`, `test-full.sh`, `levels.py`, `porting/` (deb/rpm/floors/distro smokes) |
+| `scripts/` | `test-quick.sh`, `test-full.sh`, `porting/` (deb/rpm packaging, distro smoke tests, test fixtures) |
+| `themes/` | the bundled themes (`minimal`, `analog`, `hello`) and `theme_schema.jsonc` |
+| `assets/` | icons, the loading animation and the 24-EDO notation font |
 | `packaging/` | `slooper.nsi` — the NSIS installer script for the Windows release |
 | `docs/` | the human docs (`USAGE`, `INSTALL`, `PLUGINS`, `EFFECT-SUITE`, `MIXER-ROUTING`, `SIDECHAIN`, `SAMPLER-PITCH`, `SAMPLER-XFADE`, `MCP`, `LATENCY`), the Windows-port ledger, and `AGENT-GUIDE.md` — the machine-readable map (realtime-safety invariants included) |
 
@@ -114,13 +116,17 @@ never-dlclose, backend-seam rules) that the CI pins enforce.
 
 ## Contributing
 
-Fork → branch → PR. `main` is protected: the three CI checks must be green
+Fork → branch from `staging` → PR into `staging` (the default branch; `main`
+holds the latest release). Both are protected: the three CI checks must be green
 (and stay green) before anything merges. Docs-only PRs run the same CI (they
 just carry no pins). Crash reports, feature requests, and "this tooltip is
 wrong" all belong in [issues](https://github.com/actually-god/slooper/issues).
 MIT-licensed — fork freely.
 
-<!-- verification notes: origin/main adfaf90, 2026-12-08. Package names
+<!-- 2026-12-26 (t_52d306e8), staging 5b028d32: branches ci.yml:35; default
+     branch staging; release build 26,112,576 B; 4,048 #[test]; icon path =
+     docs/INSTALL.md:144; scripts/ and themes/ from the tree.
+     verification notes: origin/main adfaf90, 2026-12-08. Package names
      verified live: `pacman -Si jack` -> not found, `pacman -Si jack2` ->
      `Provides: jack libjack.so=0-64 …`, `pacman -Ql pipewire-jack` ->
      /usr/include/jack/jack.h + /usr/lib/pkgconfig/jack.pc; debian:12

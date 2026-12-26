@@ -13,7 +13,7 @@ against `gh release view`):
 | `slooper-win64.zip` | Windows portable: `slooper.exe` + README + licenses |
 | `slooper-win64-pdb.zip` | Windows debug symbols (for crash reports) |
 | `slooper-<version>_amd64.deb` | Debian / Ubuntu |
-| `slooper-<version>-1.fc40.x86_64.rpm` | Fedora / openSUSE |
+| `slooper-<version>-1.fc<N>.x86_64.rpm` | Fedora / openSUSE |
 | `slooper-<version>-linux-x86_64.tar.zst` | any x86_64 distro |
 
 ---
@@ -84,7 +84,7 @@ sudo apt install ./slooper-<version>_amd64.deb
 ### Fedora / openSUSE — .rpm
 
 ```sh
-sudo dnf install ./slooper-<version>-1.fc40.x86_64.rpm   # or: sudo rpm -Uvh …rpm
+sudo dnf install ./slooper-<version>-1.fc*.x86_64.rpm   # or: sudo rpm -Uvh …rpm
 ```
 
 ### Any x86_64 distro — tarball
