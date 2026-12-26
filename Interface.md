@@ -6,9 +6,9 @@ that make the layout fast.
 
 | Region | What's in it |
 | --- | --- |
-| **Top bar** | ☰ settings · app name + public **version** · status/echo strip · **PLAY/STOP** · **REC GROUP** master (greyed, with its reason on hover, until you join a [record group](Recording#record-groups)) · `bar.beat` position · **METRO** (reads **STOP** while the click is on) + bpm + beats/measure · **Windows** menu · **Load / Save as / Save / Export** — as the window narrows the grid and view controls fold into a **More…** popup; nothing ever clips |
+| **Top bar** | ☰ settings · app name + public **version** · status/echo strip · **PLAY/STOP** · **REC GROUP** master (greyed, with its reason on hover, until you join a [record group](Recording#record-groups)) · **LOOP REC** · **COUNT-IN** · **FOLLOW** (keeps the playhead in view) · `bar.beat` position · **METRO** (reads **STOP** while the click is on) + bpm + beats/measure · **+ time** ([time sections](#time-sections)) · **Windows** menu · **Load / Save as / Save / Export** — as the window narrows the grid and view controls fold into a **More…** popup; nothing ever clips |
 | **Left panel** | the [asset rack](#the-asset-rack); ☰ also docks the settings panel beside it |
-| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **✎ Automation** (curve editor) · **♫ Piano roll** · **MIX** (toggles the MIX page, also `F9`) · zoom slider |
+| **Grid toolbar** | **loop** toggle + mode · **auto-quantize** · quantize subdivision · **snap** checkbox + subdivision · **✎ Automation** (curve editor) · **♫ Piano roll** · **MIX** (flips the mixer between strips and columns, also `F9`) · zoom slider · icon tools (right-click the toolbar to choose which ones show) |
 | **Timeline** | pinned ruler with bar numbers (click/drag scrubs; loop handles live here) + one block per track: lanes, clips, a **high-contrast divider at every child-lane boundary**, hairline separators between tracks, one red playhead line across everything |
 | **Mixer dock** (right) | one strip per track plus the panel's own scrollbar and its **link** switch — see [Mixer & Master Out](Mixer-and-Master-Out) |
 | **Bottom** | MIDI monitor — every event arriving on the MIDI input, with a **Clear** that says what it cleared |
@@ -62,6 +62,18 @@ checkmark:
 - **`Ctrl+K`** opens the **command palette**: type `mixer`, `ports`, `reset`,
   `spectrum`… every window and every settings category is one Enter away.
 
+- **Dock corners** — right-click the top bar to choose which dock strip owns
+  each corner.
+
+## Time sections
+
+Tempo and time signature can change at any bar. Put the playhead there and
+click **+ time**, then click the new marker on the ruler to set the tempo and
+meter or remove the section. The grid, metronome and hosted plugins follow.
+
+Right-click a clip and click **Follow tempo** to switch it between **Time**
+(plays at its own speed) and **Rhythm** (stretches to stay on the grid).
+
 ## Tracks and lanes in the timeline
 
 - Tracks sit flush: a hairline separator between blocks is the only gap, and
@@ -82,30 +94,38 @@ checkmark:
   pick the curve per track from the track head's **Clip crossfade** submenu
   (linear, sine, cosine S-curve, exp in, exp out, log, or one of your own
   saved presets). Child lanes keep stacking additively.
-- **Select**: click a clip; **Ctrl+click** adds/removes; **Shift+click**
-  extends along the lane; **Ctrl+A** takes everything; a **rubber-band drag
-  now selects across tracks**, and a Ctrl/Shift drag keeps the pre-drag
-  selection. A group drags sideways *and* vertically as one unit.
-- **Shift-click a track header** (grid or mixer strip) to add the track to the
-  multi-track **selection**; a plain click replaces it. The track-head menu
-  carries **REC group (selection)** and **Leave group** for the whole
-  selection, **Track templates…**, **Track color**, and **Clip crossfade**.
-- Right-click a track's lane area for **Track color** or to clear that
-  track's clips (assets stay in the rack). Right-click a clip for **Copy**,
-  **Duplicate**, **Color** and **Edit sample**.
+- **Select**: click a clip; **Ctrl+click** adds/removes; **Ctrl+A** takes
+  everything; a **rubber-band drag selects across tracks**. A group drags
+  sideways *and* vertically as one unit.
+- **Paint**: select a rack asset, hold **Shift** and drag along a lane to lay
+  copies end to end. **Shift + right-drag** deletes every clip you cross.
+  Each stroke is one undo step.
+- **Undo**: `Ctrl+Z` / `Ctrl+Shift+Z` cover clip, lane, tempo, track-name and
+  binding edits, up to 100 steps. Loading a project clears the history.
+- **Select tracks** by clicking their headers (grid or mixer strip).
+  **Ctrl+click** adds or removes one, **Shift+click** selects a run. Live
+  input, MIDI keyboards, previews and REC act on every selected track.
+- **Name a track**: double-click its name on a strip, or **Rename…** in the
+  track menu. That menu also has **REC group (selection)**, **Leave group**,
+  **Track templates…**, **Track color** and **Clip crossfade**.
+- **Right-click an empty part of a lane** for **Paste here**, **Track color**,
+  **Select all clips** and **Clear this track's clips** (assets stay in the
+  rack).
+  Right-click a clip for its own menu: copy, cut, duplicate, color, merge,
+  delete, move to track, and **Edit sample** on audio.
 
 ## The mixer strip
 
 One strip per track, dense enough that six rows fill any height:
 
 - **identity row** — name with its colour chip (click to select), **REC**,
-  the five source toggles `a` `p` `l` `m` `x` (audio, preview, loop, MIDI,
+  the four source toggles `a` `p` `m` `x` (audio, preview, MIDI,
   automation), **mute**, **solo**;
 - **vol / trim / pan** rows with dB readouts and editable text;
 - **FX** chip (a `+N` cap lists the rest on hover and opens the chain),
   **♪ synth** picker, **Route** (multi-destination popup, including
   **None** — a track routed nowhere is silent everywhere routing decides
-  while its sidechain sends keep keying; the strip badge reads `R0`), and
+  while its sidechain sends keep keying; the badge beside it reads `None`), and
   **SC** (which tracks key this chain, with a per-source receive level);
 - lane **`+` / `−`** with the clips·lanes counter.
 
@@ -133,7 +153,7 @@ for the master bus (the mixer dock deliberately has no master controls):
   **points / line** toggle right above the panel (and a *smooth spectrum
   line* setting in ☰ settings ▸ GUI). **Inspect**: hold left click anywhere
   to read the frequency at the cursor and the level (dBFS) there, with the
-  frame's dominant frequency in the corner; **pk** arms **peak hold** — an
+  frame's dominant frequency in the corner; **keep peaks** arms **peak hold** — an
   amber trace of the loudest reading at every frequency until you toggle it
   off.
 - The heavy loudness/spectrum math runs **only while this panel is on
@@ -142,6 +162,8 @@ for the master bus (the mixer dock deliberately has no master controls):
 
 ## The asset rack
 
+- **Ctrl+F** searches the rack by name or sub-folder. The **audio**, **MIDI**,
+  **automation** and **project** ticks above it choose which rows show.
 - Folders on top; **+ folder** adds one, `x` removes it from the rack (files
   stay on disk), **scan** re-reads after external changes — and the rack also
   re-checks each folder about every two seconds on its own, so files copied in
@@ -195,7 +217,11 @@ for the master bus (the mixer dock deliberately has no master controls):
 **automation**, **tuning**). Everything configurable is catalogued in
 [Settings Reference](Settings-Reference).
 
-<!-- verification notes: origin/main adfaf90, 2026-12-08; surfaces cross-
+<!-- 2026-12-26 (t_52d306e8), staging 5b028d32: top bar, F9 layouts, lane
+     and clip menus (src/ui.rs clip/lane context menu), track selection
+     (select_track_click), Shift paint/sweep, undo, time sections, rack
+     filters re-checked. Lines below are the older 12-08 audit.
+     verification notes: origin/main adfaf90, 2026-12-08; surfaces cross-
      checked against the TS-018..TS-030 sweep inventory and a live instance
      (windows.list returned rack / binds / monitor / mixer / master as
      primary windows). Panel checkboxes + Windows-menu roster:

@@ -68,8 +68,8 @@ On the grid toolbar, toggle **loop**. Mode dropdown options:
    captured, and it matches the committed clip.
 3. Press **STOP**.
 
-That single stop does three things: writes a timestamped **WAV into your
-recordings folder**, places it as a **clip at the exact playhead position**
+That single stop does three things: writes a **WAV into your recordings
+folder**, named after the project and track, places it as a **clip at the exact playhead position**
 you started recording (opening a child lane if something already occupies
 that span), and quantizes it if **auto-quantize** is ticked. There is no
 separate "import" step — the recording *is* an asset.
@@ -79,8 +79,11 @@ folder → **use for recordings** — or, with no explicit pick, the **top
 sub-folder of the primary (first) rack folder**. The `*` marker in the rack
 shows where the next take goes.
 
-The metronome can keep running while you record; its click never lands in the
-take.
+Need time to get ready? Turn on **COUNT-IN** in the top bar for 1, 2 or 4 bars
+of clicks before the take starts. The metronome can also keep running while you
+record; its click never lands in the take.
+
+Made a mistake on the timeline? `Ctrl+Z` undoes it, `Ctrl+Shift+Z` redoes.
 
 ## 6. Save
 
@@ -105,7 +108,7 @@ OSes, and the projects folder is a setting (☰ settings → **PROJECTS**).
 ## Next steps
 
 - Fix levels, pan, routing, solo: [Mixer & Master Out](Mixer-and-Master-Out)
-  — or press `F9` to flip the center area to the MIX page
+  — press `F9` to flip the mixer between strips and columns
 - Instruments and layered child tracks: [Tracks & Synths](Tracks-and-Synths)
 - Notes without a keyboard: [Piano Roll & MIDI](Piano-Roll-and-MIDI)
 - Rendering audio out: [Projects & Export](Projects-and-Export)

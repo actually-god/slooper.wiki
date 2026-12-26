@@ -5,7 +5,7 @@ egui surfaces, spacing, rounding, text scale) and **folds** secondary chrome
 away — it never deletes a control and never runs code.
 
 The full author guide lives in the repo:
-**[docs/THEMING.md](https://github.com/actually-god/slooper/blob/main/docs/THEMING.md)**
+**[docs/THEMING.md](https://github.com/actually-god/slooper/blob/staging/docs/THEMING.md)**
 (token/surface reference, the expression language, the error catalogue, a
 cookbook). This page is the short version: where themes live, how to pick one,
 and the five-minute loop.
@@ -34,9 +34,8 @@ the whole app-data folder with it.
 
 - **Settings ▸ GUI** (type `theme` in the settings filter): the **ui theme**
   combo lists `built-in` plus every discovered id, beside a **reload** button
-  that rescans the folder. Below it, a **theme issues (N)** list appears only
-  when something is wrong — hover a row for the full
-  `file:line:col: message`, click it to echo it into the status line.
+  that rescans the folder. If a theme file has a problem, the status line shows
+  `file:line:col: message`.
 - **Ctrl+K**: `ui theme: <id>`, `ui theme: built-in`, `reload themes`.
 - **MCP**: `settings.set {"name":"ui_theme","value":"<id>"}` — live, no
   restart; `settings.list` shows the current `choices`. `builtin` restores the
@@ -50,8 +49,8 @@ own choice back.
 ## The five-minute loop
 
 1. Copy `hello.theme.jsonc` to `<your-id>.theme.jsonc` — the id is
-   `[a-z0-9_-]`, 1–32 chars; `builtin`, `dark`, `light`, `default` and
-   `minimal` are reserved.
+   `[a-z0-9_-]`, 1–32 chars; `builtin`, `dark`, `light`, `default`,
+   `minimal` and `analog` are reserved.
 2. Change a few lines. Everything is optional except `"slooper-theme": 1`;
    whatever you omit inherits the built-in value, so a valid theme can be one
    line.
@@ -91,9 +90,9 @@ expressions: `"$name"` (a `vars` entry) or `"=expr"` — `mix`, `lighten`,
 - **Move your windows.** `suggest.windows` is a starting point only: Settings
   ▸ GUI shows an **apply theme windows** button and nothing moves until you
   click it.
-- **Reach the data palettes.** Clip/note/lane colors, grid, meters, spectrum
-  and the script canvas keep their fixed studio palette (they encode meaning),
-  exactly like the built-in light theme. Fonts are scale-only (0.9×–1.05×).
+- **Recolor your material.** Clip, note and lane colors, the grid and the
+  script canvas keep their fixed studio palette (they encode meaning). The
+  master spectrum and meters can be recolored through the `data` tokens. Fonts are scale-only (0.9×–1.05×).
 - **Run code, or read anything else.** No includes, no `extends`, no layout
   takeover — the resolver reads the one file it was handed, size-capped, under
   a panic guard, with work budgets (256 KiB, 512 vars, 4096 expression nodes,
@@ -124,10 +123,20 @@ unreadable: start slooper with `SLOOPER_NO_THEME=1` to force the built-in look.
 `minimal` is the shipped example: flat buttons, one accent, calm neutrals,
 hairline separators, a 4/8/16-px rhythm, and the secondary chrome folded. Its
 declutter ledger — every folded surface and the path that still reaches it —
-is [`docs/themes/minimal.md`](https://github.com/actually-god/slooper/blob/main/docs/themes/minimal.md).
+is [`docs/themes/minimal.md`](https://github.com/actually-god/slooper/blob/staging/docs/themes/minimal.md).
 Select it with **ui theme ▸ minimal**; choose **built-in** to go back.
 
-<!-- Evidence: written against origin/staging (theme engine v302/v304/v307,
+## The bundled `analog` theme
+
+`analog` is the hardware-console look: warm panels, amber lights, knobs and
+faders, and patch cables in the mixer. Drag from one track's jack to another
+to route audio or add a sidechain. Details:
+[`docs/themes/analog.md`](https://github.com/actually-god/slooper/blob/staging/docs/themes/analog.md).
+
+<!-- 2026-12-26 (t_52d306e8), staging 5b028d32: analog added; the Settings
+"theme issues" list is retired (v0.24.0+), diagnostics go to the status line.
+docs/THEMING.md and docs/themes/ are not on main until v0.25.0, so links use
+staging. Evidence: written against origin/staging (theme engine v302/v304/v307,
 guide card t_f71d844f). Paths, seed files, Settings rows, echo strings and the
 error catalogue were verified by running the release binary in a sandboxed
 SLOOPER_CONFIG_DIR/SLOOPER_DATA_DIR (themes seeded by the app itself) and

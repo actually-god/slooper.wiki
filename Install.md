@@ -98,7 +98,8 @@ tar --zstd -xf slooper-<version>-linux-x86_64.tar.zst
 sudo cp -a slooper-<version>-linux-x86_64/usr /   # binary + desktop entry + icon
 # uninstall:
 sudo rm /usr/bin/slooper /usr/share/applications/slooper.desktop \
-        /usr/share/pixmaps/slooper.png
+        /usr/share/pixmaps/slooper.png \
+        /usr/share/icons/hicolor/*/apps/slooper.png
 ```
 
 > Older instructions elsewhere printed `sudo tar -C / -xf …`. With this

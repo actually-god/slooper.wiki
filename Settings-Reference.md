@@ -10,20 +10,24 @@ ends with a version footer, not a setting.
 | --- | --- |
 | **GUI scale** | 0.7×–1.6×, applied live |
 | **tracks** | how many tracks the program shows, **1–128** (default 16 — the engine capacity). Hidden tracks keep their clips and bindings; raise the number again and they return exactly as bound |
-| **visible panels** | asset rack · mixer dock · **mixer follows tracks** · MIDI monitor · MIDI bindings · master out · drum machine — untick to hide a panel for a cleaner window |
+| **visible panels** | asset rack · mixer dock · MIDI monitor · MIDI bindings — untick to hide a panel for a cleaner window. Master out and Drum machine are in the top bar's **Windows** menu |
+| **mixer follows tracks** | on (default): a mixer docked left or right matches the timeline's track heights and scroll. Off: it keeps its own |
+| **mixer scroll: all strips together** | on (default): the mixer scroller moves every strip or column. Off: only the one under the cursor |
 | **smooth spectrum line** | MASTER OUT trace: off (default) draws equal-width bars, on draws one continuous smoothed curve through the same data |
+| **intro animation** | on (default): the loading animation plays at every launch; click or press a key to skip it. Off: a plain background while loading. The first launch always plays it in full |
 | **dock all windows / float all windows / reset window layout** | the same trio the Windows menu carries |
 | **theme** | light / dark — the *built-in* variant |
-| **ui theme** | the active custom theme (`built-in` + every `<id>.theme.jsonc` found in the themes folder), with a **reload** button and a **theme issues** list — [Custom Themes](Custom-Themes) |
-| **latency (ms)** | each fresh take discards its first N ms (interface round-trip); **Apply** sends the offset to the engine |
+| **ui theme** | the active custom theme (`built-in` + every `<id>.theme.jsonc` found in the themes folder), with a **reload** button. Problems with a theme file show in the status line — [Custom Themes](Custom-Themes) |
 
 ## MONITORING
 
-- **live input monitoring** — on: the *selected* track's chain (gain × vol ×
-  effects × pan) shapes what you hear while you play in; takes always capture
-  the raw input. Off: pass-through is silent, everything else keeps working.
-- **live MIDI input to synths** — incoming MIDI reaches the bound instrument
-  live (the monitor panel still shows every event).
+- **live input monitoring** — on: the chain of every *selected* track (gain ×
+  vol × effects × pan) shapes what you hear while you play in; takes always
+  capture the raw input. Off: pass-through is silent, everything else keeps working.
+- **live MIDI input to synths** — incoming MIDI plays the instrument of every
+  selected track (the monitor panel still shows every event).
+- **latency (ms)** — each fresh take discards its first N ms (interface
+  round-trip); **Apply** sends the offset to the engine.
 
 ## ASSET PREVIEW
 
@@ -60,12 +64,9 @@ The global action table plus every rebindable shortcut:
 - **per-track rows** — a Track combo plus record / MIDI-record / clear /
   play-gate for the picked track.
 - **editing rows** — split, duplicate, merge, select all, delete, copy, cut,
-  paste, command palette, mix page, loop, snap. These used to ship with fixed
-  keys only; all twelve are rebindable now (`S` and `F9` stay the defaults),
-  a bare-key binding no longer ghost-fires inside Ctrl/Alt chords, and
-  clearing a binding really clears it across restarts.
-- **mixer scroll: all strips together** — on (default): the mixer scroller
-  moves every strip/column together; off: only the strip under the cursor.
+  paste, command palette, mixer layout, loop, snap, nudge left / right / up /
+  down, undo, redo. `F9` always flips the mixer layout, whatever you bind
+  here.
 - **Reset to Defaults** — asks first (naming what it clears), then restores
   the keyboard, clears the global MIDI bindings and the knob calibrations.
   The per-project **MIDI BINDINGS** window is untouched.
@@ -85,11 +86,14 @@ too, since the old global per-track knob actions were retired. See
 | `E` | export prompt |
 | `M` | metronome on / off |
 | `S` | split the selection at the playhead |
-| `F9` | grid ⇄ full-page mix page |
+| `F9` | flip the mixer between strips and columns |
 | `Home` / `End` | playhead to the selection start / end (else loop / project) |
 | `1`–`4` | select track 1–4 (5–128 via the action list) |
 | `Ctrl+S` / `Ctrl+Shift+S` | save / save as |
 | `Ctrl+A` / `Ctrl+C` / `Ctrl+X` / `Ctrl+V` / `Ctrl+D` / `Ctrl+M` | select all · copy · cut · paste · duplicate · merge |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | undo / redo |
+| arrow keys | nudge the selection (`Shift` = a bigger step) |
+| `Ctrl+F` | search the asset rack |
 | `Ctrl+K` | command palette |
 | `Delete` | remove the selected clips |
 
@@ -128,7 +132,7 @@ every remote port and the monitor panel reports the sources.
 Port + token live in `mcp-endpoint.json` in the data folder (mode 0600 on
 Unix, removed when the server stops); stdio clients use the built-in bridge
 `slooper --mcp-bridge`, which re-reads that file per request. Walkthrough and
-the full 45-tool reference: [Agent Automation](Agent-Automation) and
+the full 73-tool reference: [Agent Automation](Agent-Automation) and
 [`docs/MCP.md`](https://github.com/actually-god/slooper/blob/main/docs/MCP.md).
 
 ## Tuning
@@ -137,6 +141,7 @@ the full 45-tool reference: [Agent Automation](Agent-Automation) and
 | --- | --- |
 | **octave divisions (EDO)** | 1–128 divisions per octave (default 12 = standard keyboard tuning, bit-identical to it by construction). The panel shows the live cents-per-step |
 | **root note** | the key the ladder starts on; it sounds its exact pitch and the steps fan out from it (default C4) |
+| **A4 reference** | the pitch of A4 in Hz, 440 by default; every note retunes as you change it |
 | **notation font pack** | bind a glyph pack (folders or loose fonts under `<data>/edo-fonts/`) to paint the intermediate steps of a given EDO; **rescan packs** re-reads the folder. Anchor rows keep standard note names, other rows name their nearest standard note plus the signed deviation in cents (`C4+50c`) and print dimmed |
 
 The tuning is **per project** as well as per app: loading a project
@@ -148,10 +153,7 @@ echoes and the root picker all draw from one label builder.
 
 The panel's last block reads **`version: v<X.Y.Z> · build <git stamp>`** — the
 release version the binary was built from plus the git state of its checkout
-(`nogit` when built without git metadata) — with a secondary **`dev chain:
-vNNN`** row underneath (the internal development stamp, *not* the release
-version). Quote the first row in bug reports; the public version also shows
-under the app name in the top bar.
+(`nogit` when built without git metadata). Quote it in bug reports.
 
 ## Not here (but easy to look for)
 
@@ -168,7 +170,10 @@ under the app name in the top bar.
 - Windows crash dumps and their text note land in `<data>/crashes/`; a crash
   message box names the folder.
 
-<!-- verification notes: origin/main adfaf90, 2026-12-08; section order and
+<!-- 2026-12-26 (t_52d306e8), staging 5b028d32: GUI, MONITORING, editing-row
+     and Tuning rows re-read from src/ui.rs settings_panel (:49174-:50215,
+     SETTINGS_EDITING_ROWS :50446); dev-chain and theme-issues rows retired.
+     verification notes: origin/main adfaf90, 2026-12-08; section order and
      every row read from src/ui.rs settings_panel — GUI :39028, MONITORING
      :39218, ASSET PREVIEW :39260, PROJECTS :39296, MPE :39335, PLUGIN EDITOR
      WINDOWS :39366 (cfg windows), MIDI + KEYBOARD BINDINGS :39390 (rows at

@@ -11,7 +11,8 @@ gestures themselves are on [Piano Roll & MIDI](Piano-Roll-and-MIDI).
 | --- | --- |
 | **octave divisions (EDO)** | 1–128 steps per octave. **12 is standard keyboard tuning and the default** — bit-identical to the old behaviour by construction. The row shows the live cents-per-step (`1 step = 50.00 cents` at 24). |
 | **root note** | the key the ladder starts on; it sounds its exact pitch and the steps fan out from it. |
-| **notation font pack** | binds a glyph pack to the *current* EDO so its intermediate steps draw with proper microtonal accidentals; **rescan packs** re-reads `<data>/edo-fonts/` (one folder per pack — a `.ttf/.otf/.ttc` font plus an optional `pack.toml` glyph table — or a loose font file). |
+| **A4 reference** | the pitch of A4 in Hz, 440 by default. Every note retunes as you change it. |
+| **notation font pack** | binds a glyph pack to the *current* EDO so its intermediate steps draw with proper microtonal accidentals; **rescan packs** re-reads `<data>/edo-fonts/` (one folder per pack — a `.ttf/.otf/.ttc` font plus an optional `pack.toml` glyph table — or a loose font file). A quarter-tone pack for **24-EDO** is bundled and used by default. |
 
 With any non-12 setting, **every key is one EDO step**: a 24-EDO
 keyboard has 24 keys per octave, a 19-EDO one 19. A change is applied
@@ -25,10 +26,12 @@ loading a project re-applies the EDO and root it was saved with.
   fetch the exact pitch of each key from the host, so they play the
   true EDO frequency.
 - **Hosted VST/CLAP instruments** only understand the 12-note keyboard.
-  slooper plays the **nearest 12-EDO key** and sends the leftover
-  fraction of a semitone (always under half a semitone) as a pitch bend
-  — so a 24-EDO quarter-tone lands on the plugin as a correct bend
-  rather than a wrong note. Set the track's **bend range** (see below)
+  slooper plays the **nearest 12-EDO key** and bends it by the leftover
+  fraction of a semitone. Chords are in tune too: notes that need different
+  bends go out on their own MIDI channels, or use per-note tuning where the
+  plugin supports it. A plugin set to play different sounds on different
+  channels is the exception
+  ([details](https://github.com/actually-god/slooper/blob/main/docs/PLUGINS.md)). Set the track's **bend range** (see below)
   to something the plugin honours.
 
 ## Reading the keyboard
@@ -86,6 +89,8 @@ and the status echo says so. Script synths need no setting: a full wheel
 deflection is always ±12 semitones there.
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: A4 row src/ui.rs:50181, bundled
+24edo-standard pack, hosted chords v400/v416 (docs/PLUGINS.md).
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719.
 - EDO settings rows: src/ui.rs:39845-39960 ("octave divisions (EDO):" range

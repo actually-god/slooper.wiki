@@ -8,7 +8,8 @@ channel** has a chain of its own (script effects only — see below).
 
 - One row per slot; **top of the list = first in the signal path**.
   ↑/↓ reorder, × remove, and the slot's **bypass** check-box silences
-  it (script or plugin) without removing it — live and in export. A
+  it (script or plugin) without removing it — live and in export. The mixer's
+  **fx** button does the same for the whole chain. A
   slot whose file vanished stays visible as *not loaded* until the
   next rescan instead of silently shifting your sound.
 - **+ effect** picks a script effect (bundled or your own);
@@ -24,6 +25,12 @@ channel** has a chain of its own (script effects only — see below).
   and echo their state changes to the status line.
 - Instances are per-track and independent; parameters are live in both
   directions (move a plugin knob → the slider follows, and vice versa).
+- **Latency is handled for you.** Clips on a track with a look-ahead or
+  linear-phase plugin are read early, so playback and exports stay in time.
+  The chain header shows the total (`lat 100 smp (2.1 ms)`). Live input, and
+  tracks that feed another track or a sidechain, are not shifted in playback.
+- **VST3 suites:** a file that holds several plugins, such as LSP Plugins,
+  lists each one separately.
 - **Loading several plugins at once is safe:** each row tracks its own
   load and ends at **ready** or its own named **failed** reason.
 - **Factory programs (VST2/VST3):** the PARAMETERS window carries a
@@ -91,14 +98,18 @@ its parameters' units and steps. The roster — every effect with its key
 parameters — lives in
 **[docs/EFFECT-SUITE.md](https://github.com/actually-god/slooper/blob/main/docs/EFFECT-SUITE.md)**;
 hover any widget in an effect's editor for its name, current value and
-full range with unit. The short list:
+full range with unit. Most editors also show the effect working: levels,
+curves, spectra or waveforms. The short list:
 
 | Family | Effects |
 | --- | --- |
 | Time & space | **Delay** (filtered/ducked ping-pong), **Echo + Reverb**, **convolver** (load your own impulse responses), **Chorus Doubler**, **Flanger**, **Phaser**, **Auto Pan** |
-| Dynamics | **Compressor**, **Sidechain Compressor**, **Limiter**, **Multiband** (compress/maximise), **Transient** designer, **Gater** |
+| Dynamics | **Compressor** (with sidechain **ext sc** and **duck**), **Limiter**, **Multiband** (compress/maximise), **Transient** designer, **Gater** |
 | Tone | **Parametric EQ** (6-band, live spectrum), **Overdrive**, **Wave Shaper** (draw the curve), **Crusher**, **Filter** (SVF + auto-wah), **Enhancer** |
 | Pitch & spectral | **pitch shifter** (also corrector + tuner), **Shifter** (SSB), **Vocoder** (18-band), **stereo spread** |
+
+The 23rd, **Sidechain Compressor**, is now part of Compressor. It still loads
+in older projects but is no longer offered in **+ effect**.
 
 ## Presets
 
@@ -118,9 +129,9 @@ picker with delete inside it, and a reset to defaults.
 ## Sidechaining
 
 Sidechain is a **listening** choice. The **SC** popup on a track's mixer
-strip picks which tracks **key that track's chain**; a sidechain-capable
-effect's chain row has its own **SC** button to override the list for
-that one effect (and **track row** to hand it back). Each source carries
+strip picks which tracks **key that track's chain**; the same popup has a
+list for each effect whose sidechain is turned on (**track row** hands it
+back). Each source carries
 a **receive** level (0–200 %). No routing graph, no added latency beyond
 one audio block (~2.6 ms), and **export ducks exactly like the live
 mix**. The key is tapped from the sender's dry signal after its gain and
@@ -129,7 +140,7 @@ never weakens the ducking it drives.
 
 Which effects listen:
 
-- **Sidechain Compressor** and **Vocoder** are built around the key;
+- **Vocoder** is built around the key;
 - **Compressor**, **Limiter** and **Multiband** carry an **`ext sc`**
   slider (0 = the old behaviour, 1 = the detector follows the chosen
   sources); **Filter** becomes a keyed wah; **Delay** ducks its echoes
@@ -168,6 +179,9 @@ One standalone Rust file. See [Writing Plugins](Writing-Plugins) — the
 bundled suite *is* the reference: the same scripts, the same folder.
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: latency readout src/ui.rs:48141,
+live PDC src/audio/mod.rs pdc_leads, VST3 suites (v1570, docs/PLUGINS.md),
+SC scopes in the popup (v436), sidechain_comp hidden from the picker (v349).
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719.
 - Roster = fx::EXAMPLES, 23 unique effect files (script: regex over

@@ -32,23 +32,32 @@ exits (that is not a crash).
 
 ## What you can ask for
 
-The agent drives this **running** session through **45 tools**, one per
+The agent drives this **running** session through **73 tools**, one per
 verb. It reads first, then writes — and every write comes back with the
 state the app actually has after the change, so "done" means done.
 
 | Domain | Tools | What they do |
 | --- | --- | --- |
 | core | `core.echo` | round-trip smoke test; touches no state |
-| settings | `settings.list` · `settings.get` · `settings.set` | every persisted setting with type, live value, restart flag and units; writes are validated and applied live where the setting allows |
+| settings | `settings.list` · `settings.get` · `settings.set` · `settings.reload_themes` | every persisted setting with type, live value, restart flag and units; writes are validated and applied live where the setting allows |
 | windows | `windows.list` · `windows.open` · `windows.close` · `windows.move` · `windows.resize` · `windows.dock` · `windows.undock` · `windows.layout.save` · `windows.layout.restore` | list every addressable window and arrange them; save and restore named layouts |
-| mixer | `mixer.list` · `mixer.get` · `mixer.set` | per-track vol, gain, pan, color, **sidechain listen set** (`sc_send`), **`route` destinations**, and the master volume |
-| chain | `chain.catalog` · `chain.list` · `chain.pick` · `chain.remove` | what can be placed, one track's live chain with each slot's status, append an effect or plugin, remove a slot |
+| mixer | `mixer.list` · `mixer.get` · `mixer.set` | per-track vol, gain, pan, color, solo, mute, arm, **sidechain** (`sc_send`), **`route` destinations**, and the master volume |
+| chain | `chain.catalog` · `chain.list` · `chain.pick` · `chain.remove` | what can be placed, one track's live chain with each slot's status, append an effect or plugin, remove a slot; `"master"` addresses the MASTER OUT chain |
+| instrument | `instrument.list` · `instrument.bind` · `instrument.unbind` | pick, change or clear a track's synth or plugin instrument |
 | assets | `assets.list` · `assets.import` · `assets.remove` · `assets.assign` | the rack and the live asset table; import a file; assign an asset to a sampler or drum pad |
 | plugins | `plugins.list` · `plugins.instances` | the installed catalog and every live instance in the project |
 | plugin | `plugin.describe` · `plugin.params` · `plugin.param.get` · `plugin.param.set` · `plugin.preset.list` · `plugin.preset.save` · `plugin.preset.load` | one live native plugin instance: schema, parameters and presets |
 | sampler | `sampler.map.get` · `sampler.map.set` · `sampler.layers.add` · `sampler.layers.remove` | the sampler key map, decomposed into slots, and velocity layers |
 | drum | `drum.kit.get` · `drum.pad.set` · `drum.preset.list` · `drum.preset.save` · `drum.preset.load` | the 16-pad kit and named kit presets |
 | midi | `midi.get` · `midi.note.set` · `midi.note.remove` | read and edit the notes of a MIDI pattern asset |
+| transport | `transport.get` · `transport.set` | play, stop, seek, loop, metronome, tempo |
+| project | `project.list` · `project.save` · `project.load` | list, save and load projects |
+| tempo | `tempo.sections.list` · `tempo.sections.add` · `tempo.sections.set` · `tempo.sections.remove` | time sections |
+| clips | `clips.list` · `clips.move` · `clips.split` · `clips.delete` · `clips.trim` | edit clips in the arrangement |
+| export | `export.render` · `export.status` | render audio to disk |
+| automation | `automation.list` · `automation.get` · `automation.write` · `automation.record` | automation curves and write-automation |
+| bindings | `bindings.list` · `bindings.set` · `bindings.remove` | the project's MIDI bindings |
+| backend | `backend.stats` | audio health: dropouts and load |
 
 Things worth knowing:
 
@@ -58,8 +67,8 @@ Things worth knowing:
   means master-only, and cycle-closing destinations are refused.
 - **Every index is 0-based** (tracks, rows, slots, pads), unlike the 1-based
   numbers the app shows on screen.
-- **`chain.pick` places effects and plugins, not instruments** —
-  instruments bind through the ♪ synth picker. Plugins answer
+- **`chain.pick` places effects and plugins, not instruments** — use
+  `instrument.bind` for those. Plugins answer
   `status: "loading"`; poll `chain.list` until the row reads `ready`.
 - **`windows.open synth:<track>`** opens the slider window only for a
   bound script synth; an unbound track or a hosted plugin gets a typed
@@ -70,15 +79,23 @@ Things worth knowing:
   mid-scan (its file list may be partial — read again once it clears),
   and importing a *folder* answers `indexing: true` straight away while
   the file count grows.
-- **What the tools do not cover:** there is no transport, project
-  save/load, recording or clip-editing tool — the agent edits settings,
-  windows, mixer, chains, rack, instruments and note data, and you press
-  play.
+- **An agent can record.** `mixer.set` with `arm: true` starts a take and
+  the transport, like pressing **REC**; `arm: false` stops it. Tick
+  **read-only** if you don't want that.
 
 Domain failures come back as a normal result with `isError: true` and
 `structuredContent.error` set to one of `invalid_params`, `not_found`,
 `out_of_range`, `wrong_kind`, `read_only` or `busy`, with a message
 written to be acted on.
+
+## Automation files (no agent)
+
+`slooper --run-script <file>.slscript` runs a list of the same tool calls
+against the running app, in order, and stops at the first failure. Add
+`--dry-run` to check a file without changing anything. There are
+[examples in the source repo](https://github.com/actually-god/slooper/tree/staging/examples/scripts);
+the format is in
+[docs/SCRIPTING.md](https://github.com/actually-god/slooper/blob/staging/docs/SCRIPTING.md).
 
 ## Safety knobs
 
@@ -102,6 +119,8 @@ Known problems with the tools themselves are tracked on
 [Known Bugs](Known-Bugs).
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: 73 tools = src/mcp/tests.rs pin
+and the docs/MCP.md headings; table extended from those headings.
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719.
 - TOOL TABLE = LIVE DUMP, not memory: `cargo build --example mcp_tool_dump`

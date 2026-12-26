@@ -15,7 +15,12 @@ The grid toolbar's **♫ Piano roll** opens a full-window note editor.
   clip at the playhead.
 - **Drawing:** click on the snap grid to place; drag a note body to
   move; grab its **edges** to resize (same arm-on-press feel as clips);
-  marquee-select; `Ctrl/Shift`-click for groups; `Ctrl+A/C/V`, `Delete`.
+  `Ctrl`-drag a box to select; `Ctrl`-click for groups; `Ctrl+A/C/X/V`,
+  `Delete`. The roll has its own undo: `Ctrl+Z` / `Ctrl+Shift+Z`.
+- **Paint and sweep:** hold **Shift** and drag to paint a row of notes, one
+  per snap step. **Shift + right-drag** deletes every note you cross. Each
+  stroke is one undo step.
+- **More editing:**
   The roll's **note clipboard** travels: notes copied in one roll paste
   into another track's roll, at the playhead (the empty-canvas
   right-click menu carries *Copy notes* / *Paste at playhead*).
@@ -23,23 +28,26 @@ The grid toolbar's **♫ Piano roll** opens a full-window note editor.
   whole … 1/64 across dotted and triplet columns, plus double/halve and
   delete. The roll's toolbar carries its own **snap** checkbox +
   subdivision, editing the same grid the timeline uses.
-- **Toolbar:** −bar/+bar pattern length, one-click **quantize** (onto
-  the current quantize subdivision), preview, clear, save. The status
-  shows `notes · bars · bpm` — the tempo **is** the metronome's: change
+- **Toolbar:** **Quantize notes** (nearest line of the current quantize
+  subdivision), **Paint notes**, **Velocity curve**, preview, clear, save.
+  Right-click the icon row to choose which icons show. A pattern ends at its
+  last note. The status shows `notes · seconds · bpm` — the tempo **is** the metronome's: change
   bpm up top and the roll follows.
-- **Preview** routes through a picked **track's synth + effects chain**
-  and fires the moment a note lands. Hold the mouse for as long as you
+- **Preview** plays through the **selected track's synth + effects chain**
+  (or the one you pick in **preview:**), at the note's own velocity, and
+  fires the moment a note lands. Hold the mouse for as long as you
   like — preview is an independent headless voice: it never starts the
   transport, never touches the live track, and goes silent on release.
   No stuck notes, ever.
-- **Scrolling:** wheel scrolls the keyboard, **Ctrl+wheel** zooms time,
+- **Scrolling:** wheel scrolls the keyboard; to change a note's velocity,
+  move the pointer onto it first, then turn the wheel. **Ctrl+wheel** zooms time,
   **Alt+wheel** zooms rows (same as the two toolbar sliders). The roll
   takes keyboard focus when clicked — main-window shortcuts (Space
   included) stay quiet until focus leaves.
 
 MIDI clips show their notes right on the timeline; select one and the
-property row gives per-clip **gain**, **fades**, length, and **✂ split**
-(`S`) at the playhead.
+property row gives per-clip **gain**, **fades** and length. `S` splits it
+at the playhead.
 
 ## Pitch curves on the notes
 
@@ -98,6 +106,10 @@ notes cap in amber. The lane is built to be read at a glance:
 - **hovering** a bar draws a guide line and shows its exact number
   (`vel 84 · drag to set`).
 
+**Draw a curve:** turn on the **Velocity curve** icon, or hold **Z**, and drag
+across the lane. Every bar under the stroke moves to it (only the selected
+notes, if any are selected).
+
 The bars always map the **full 0–127** range onto the lane. The lane's
 **height** is yours to scale: drag the seam at its top edge to give the
 bars more or less room — the height persists with your settings.
@@ -131,7 +143,8 @@ The app-global rows are triggers:
   (1 up to your track count — **up to 128**) and bind its **select**,
   **record loop / MREC**, **clear** and **play gate** rows;
 - an **editing** group — split, duplicate, merge, select all, delete,
-  copy, cut, paste, command palette, mix page, loop, snap.
+  copy, cut, paste, command palette, mixer layout, loop, snap, the nudge
+  keys, undo and redo.
 
 Per-track **volume / gain / pan** knobs no longer have Settings rows:
 bind them — and anything else with a value, such as **track solo**, mute
@@ -183,14 +196,20 @@ while typing in a text box, and auto-repeat never re-triggers.
 | `1`–`4` | select track 1–4 (any track up to 128 is bindable) |
 | `Home` / `End` | playhead to selection start / end (loop / project when nothing is selected) |
 | `Ctrl+S` / `Ctrl+Shift+S` | save / save-as |
-| `Ctrl+A` `Ctrl+C` `Ctrl+V` `Ctrl+D` | select all / copy / paste / duplicate |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | undo / redo |
+| `Ctrl+A` `Ctrl+C` `Ctrl+X` `Ctrl+V` `Ctrl+D` | select all / copy / cut / paste / duplicate |
+| `Ctrl+F` | search the asset rack |
+| arrow keys | nudge the selection (`Shift` = a bigger step) |
 | `Ctrl+M` | merge selected clips into one new asset |
 | `S` | split at playhead |
 | `Delete` | remove selected clips |
 | `Ctrl+K` | command palette |
-| `F9` | toggle the MIX page (rebindable) |
+| `F9` | flip the mixer between strips and columns |
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: re-checked against docs/USAGE.md
+"Piano roll" + "Keyboard shortcuts" (v386 paint/sweep, v382 velocity curve,
+v1620 wheel, v1640 velocity, v1660 selected-track preview).
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719. Core card flagged "select 1-16" here.
 - Track-select range: per-track combo loops 0..app.n_tracks src/ui.rs:39518-39536

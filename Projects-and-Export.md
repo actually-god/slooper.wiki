@@ -17,8 +17,8 @@ and where each file lives on Linux and Windows.
   is already a *different* project file asks before overwriting, with a
   remembered *Never warn again*; saving over your own loaded project never
   asks.
-- A `.slooper` file is a small versioned JSON document: grid and tempo,
-  quantize/snap, per-track mixer state (**including solo**), routing
+- A `.slooper` file is a small versioned JSON document: grid, tempo and time
+  sections, quantize/snap, track names and per-track mixer state (**including solo**), routing
   (destinations, the master route, sidechain sends and receive levels), chain
   + synth bindings with their parameters and MIDI bindings, the crossfade
   curve choice, the tuning (EDO divisions + root), the whole
@@ -58,6 +58,8 @@ Formats: **WAV** (16-bit PCM) and **FLAC** built in; **MP3/OGG** via `ffmpeg`
 project name and fixes the extension when you switch format; for the batch
 scope it asks for a folder instead of a file.
 
+Clips stay in time in exports when a plugin reports latency.
+
 Export is not a second engine: it walks the live signal path, with each chain
 running **once across the whole span** — tails ring through gaps, sidechains
 duck, poly tracks render as their lane-sum, and same-lane crossfades blend
@@ -95,7 +97,9 @@ breaks a load. If you script against them (agents welcome — see
 never hand-write new fields the app doesn't know, and prefer round-tripping
 through slooper itself.
 
-<!-- verification notes: origin/main adfaf90, 2026-12-08. Projects default
+<!-- 2026-12-26 (t_52d306e8), staging 5b028d32: time sections, track names,
+     latency-aligned exports (v710) added.
+     verification notes: origin/main adfaf90, 2026-12-08. Projects default
      `~/slooper-projects` = src/paths.rs:135 default_projects_dir() +
      src/config.rs:1384 projects_dir() + the hover text at src/ui.rs:39325
      ("empty means ~/slooper-projects"); Windows home = %USERPROFILE%

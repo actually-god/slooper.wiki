@@ -11,7 +11,7 @@ the engine capacity)"*. The setting is how many tracks the program
 **shows**: per-track MIDI **bindings** for hidden tracks are kept, and
 raising the number again brings them back exactly as bound. Every track block in the timeline holds lanes;
 every mixer strip carries the track's whole control surface: name,
-**REC/STOP**, the five record **source toggles** `a p l m x`, play gate
+**REC/STOP**, the four record **source toggles** `a p m x`, play gate
 (**on** ⇄ **mute**), **solo**, `+/−` child-lane buttons, vol/gain/pan,
 **FX** chip, **Route**, **SC**, and the **♪ synth** picker. Per-track
 **mono/poly** switch: see lanes below. The full strip anatomy is on
@@ -36,8 +36,8 @@ The rules that make layering predictable:
   holds clips, a confirmation names what is lost (the clips on that lane)
   and what is kept (the assets, safe in the rack) — **Cancel** or `Esc`
   keeps everything, and a *Never warn again* box is remembered across
-  restarts. The base lane always survives. Right-click the lane area
-  clears the track's clips but keeps lanes.
+  restarts. The base lane always survives. Right-click a lane and choose
+  **Clear this track's clips** to empty the track but keep its lanes.
 - **Mono vs poly instruments:** by default (mono) all of a track's lanes
   feed **one** instrument instance. Switch the strip to **poly** and
   every child lane renders through its **own private copy** of the
@@ -57,7 +57,7 @@ the **nine bundled script synths** plus any hosted instrument:
 | **drums** | bundled analog kit on MIDI keys: kick C1, snare D1, hats F#1/G#1 (open chokes on note-off), tom, crash, clap, ride; any other key = pitched tom |
 | **pad** | bundled warm subtractive pad — three detuned partials, slow filter + LFO shimmer, plays chords |
 | **tri-osc** | three-oscillator subtractive analog with a resonant envelope filter |
-| **fm** | two-operator FM with feedback and a sub sine — bells, EPs, organs |
+| **fm** | two-operator FM with feedback and a sub an octave below — bells, EPs, organs |
 | **pluck** | Karplus-Strong plucked strings |
 | **granular** | granular cloud engine for rack samples |
 | **additive** | harmonic partial bank with two morphable spectra |
@@ -74,8 +74,9 @@ script synth it is that synth's parameter **sliders** window (its values
 ride the same atomics an effect's sliders do).
 
 Mono sources track best for pitch detection; preview/audition of any
-MIDI goes through the **picked track's** synth *and* chain — what you
-hear is what mixes.
+MIDI goes through the **selected tracks'** synths *and* chains — what you
+hear is what mixes. A MIDI keyboard plays every selected track too.
+Script synths show a live display of their sound above the sliders.
 
 ## Drum kits & stock sounds
 
@@ -137,6 +138,8 @@ Continue at [Sampler](Sampler) for the sampler deep-dive,
 controls.
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: `l` toggle retired, lane menu,
+multi-track live MIDI and previews, FM sub (v1293) re-checked.
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719 + CHANGELOG [Unreleased] + docs.
 - 128 capacity: src/audio/mod.rs:80 MAX_LOOPS=128; setting range 1..=MAX_LOOPS

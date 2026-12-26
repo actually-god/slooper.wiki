@@ -94,6 +94,15 @@ with no rebind. With nothing switched on every render is byte-identical
 to before. These are **sampler-voice** settings — offline clip edits
 (reverse, ping-pong, stretch, fades) still render one-shot.
 
+## Envelope per recording
+
+**Edit sample** also has an envelope: **attack**, **decay**, **sustain**,
+**release** and a **curve**. Every value starts on **auto**, which adds just
+enough ramp to remove clicks at the sample's edges and leaves drum attacks
+alone. **apply to all** copies the five values to every other recording in the
+project; it asks first. The envelope affects sampler notes only, not clips on
+the timeline.
+
 ## Overlapping clips on one lane
 
 The same curves blend **audio clips** that overlap on a track's primary
@@ -113,6 +122,8 @@ the microtonal axis are on [Piano Roll & MIDI](Piano-Roll-and-MIDI) and
 [Tuning & Pitch](Tuning-and-Pitch).
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: envelope section added from
+docs/USAGE.md "Sampler envelope (declick)".
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719.
 - Key map facts (64 slots, 128 notes, layers up to x4, chromatic/split,

@@ -2,7 +2,8 @@ Two separate wiring systems share the mixer: **routing** (where a track's
 *sound* goes) and **sidechain** (which tracks *key* an effect's
 detector). They never touch each other — changing a route never moves a
 sidechain key, and a sidechain pick never routes audio. Both are edited
-on the mixer strip (or MIX-page column): **Route** and **SC**.
+on the mixer strip or column: **Route** and **SC**. With the bundled
+**analog** theme you can also drag a cable from one track's jack to another.
 
 ## Routing — where a track's sound goes
 
@@ -16,8 +17,8 @@ or chaining bus → bus needs nothing new.
 
 - Opens from the strip's **Route** button. **Master** is listed first,
   then every other live track by name.
-- A plain click toggles an entry; **Ctrl/Shift-click** extends — the
-  same interaction as the SC popup.
+- A plain click toggles an entry; **Shift-click** turns a run on — the
+  same as in the SC popup.
 - An entry that would close a loop is **disabled** with a hover reason
   (*would create a cycle with track N*). The graph is always a DAG; a
   hand-edited project file that contains a cycle loads with the loop
@@ -28,9 +29,9 @@ or chaining bus → bus needs nothing new.
   goes silent everywhere routing decides (live, exports and stems) while
   its sidechain sends keep keying. Re-pick Master (or any bus) and the
   audio returns bit-for-bit; it is a routing choice, never a mute.
-- The strip wears an **`R<n>`** badge whenever the set isn't the default
-  (`R2` = two destinations; **`R0`** = nowhere, hover: *sends to nowhere
-  yet*). Every change echoes a status line (`route 3 → master off`).
+- The badge beside **Route** names the destinations whenever the set isn't
+  the default (`Master, T2`; **`None`** = nowhere). Hover it for the full
+  list. Every change echoes a status line (`route 3 → master off`).
 - Saved with the project. An **old project** with no routing data loads
   every track routed to Master; an **explicit empty set** means nowhere.
 
@@ -88,14 +89,14 @@ the other tracks (a track never keys itself). Click toggles a source,
 **Shift+click** turns on a run, **none** clears them all. Each **ON**
 source row carries its own **receive level** — a **0–200 %** slider with
 a `nnn %` readout — so one target can mix several keys (50 % kick +
-100 % bass); the status line echoes the pair and percent on release. A
-small badge shows how many keys are live: **`SC<n>`** for track-level
-keys, **`SC+`** when keys are set per-effect only.
+100 % bass); the status line echoes the pair and percent on release. The
+badge beside **SC** names the tracks that key this one.
 
 ### Per-effect override
 
-A sidechain-capable effect's **chain row** carries its own **SC**
-button: pick what *that one effect* listens to. An empty pick means "use
+The SC popup also has a section for each effect whose sidechain is turned
+on (the toggle in the effect's editor; the Vocoder always has one): pick
+what *that one effect* listens to. An empty pick means "use
 the track's SC row"; a pick makes the effect's list **exclusive** (the
 track-level picks stop contributing to that slot); **track row** hands it
 back. The status line echoes `sc "<effect>" listens to track N on/off`.
@@ -105,8 +106,8 @@ line listing what is keyed where and points at the mixer's **SC**.
 ### What gets keyed
 
 - **Script effects:** a sidechain-aware effect (ABI v2+) receives the
-  summed key. The **Sidechain Compressor** and **Vocoder** always did;
-  **Compressor, Limiter and Multiband** now carry an **`ext sc`** slider
+  summed key. The **Vocoder** always does;
+  **Compressor, Limiter and Multiband** carry an **`ext sc`** slider
   (0 = old behaviour, 1 = the detector follows the chosen sources),
   **Filter** becomes a keyed wah, and **Delay** ducks its echoes on the
   key. See [Effects & Plugins](Effects-and-Plugins) for the roster.
@@ -138,6 +139,9 @@ Continue at [Mixer & Master Out](Mixer-and-Master-Out) for the strips
 themselves and [Effects & Plugins](Effects-and-Plugins) for the chain.
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: badges name tracks (v1292),
+per-effect scopes moved into the SC popup (v436), Sidechain Compressor
+deprecated into Compressor (v349), cable drag (src/ui/cable_drag.rs).
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719 (design docs are the binding law and
 were cross-checked against the shipped UI strings below).

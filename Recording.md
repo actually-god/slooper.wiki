@@ -8,7 +8,7 @@ the latency dial.
 1. Pick the track; tick the input(s) you want in **☰ settings → INPUTS**
    (remote output ports = your sources).
 2. Make sure the track's **`a`** source toggle is on (it is on by
-   default) — the five toggles `a p l m x` decide what REC arms;
+   default) — the four toggles `a p m x` decide what REC arms;
    see [Mixer & Master Out](Mixer-and-Master-Out#mixer-strips).
 3. Press **REC** on its strip (or `R` on the selected track, or a bound
    MIDI button). The button reads **STOP**.
@@ -24,10 +24,19 @@ shows a live **`REC x.x s`** ghost clip that grows with the take, and a
 take that is empty or entirely silent is discarded with the notice
 *track N: empty take discarded* (no clip, no file).
 
+**Count-in.** Turn on **COUNT-IN** in the top bar and pick 1, 2 or 4 bars.
+REC on a stopped transport then plays that many bars of clicks first, even
+with METRO off, and the take starts exactly on the downbeat.
+
+**Several tracks at once.** Select the tracks (Ctrl- or Shift-click their
+names) and press REC on any of them. Each records from its own ticked
+sources, and STOP ends them together. A selected track with nothing ticked
+is skipped and named in the status line.
+
 On stop, all at once:
 
-- the audio is written as a timestamped `take-…` **WAV** (see *Where
-  takes land* below) — instantly reusable in *any* project,
+- the audio is written as a **WAV** named after the project and track (see
+  *Where takes land* below) — instantly reusable in *any* project,
 - a **clip appears at the playhead position where recording started**,
   snapped to the snap grid, on the base lane — or pushed into a **new
   child lane** when something already occupies that span (the track's
@@ -63,7 +72,8 @@ the implicit rule. The default projects folder is
 ### Latency compensation
 
 If every take starts with a silent sliver (your interface's round-trip
-delay), set **Settings → latency (ms)** to that many milliseconds: each
+delay), set **Settings → MONITORING → latency (ms)** to that many
+milliseconds and press **Apply**: each
 fresh take discards its first N ms, so your button-press click lands on
 the clip start. Playback and monitoring are never delayed by this. For
 where the rest of the round trip goes, see
@@ -79,9 +89,10 @@ rendered, shareable audio clip without leaving the timeline. A preview
 take follows the transport and can't be combined with `a` (the status
 line says so when you tick both).
 
-## Loop record — `l` (additive passes)
+## Loop record (additive passes)
 
-Turn the transport-bar **LOOP** on, tick **l** on a strip, press REC:
+Turn on **LOOP REC** in the top bar and **loop** on the grid toolbar, then
+press REC on a track with **a** ticked. **LOOP REC** covers every track.
 
 - every wrap **commits that pass** as its own asset + clip on fresh
   child lanes,
@@ -90,8 +101,8 @@ Turn the transport-bar **LOOP** on, tick **l** on a strip, press REC:
 - STOP (or stopping the transport, or the take cap) ends the session.
 
 A ~50 ms hand-off gap at each wrap is normal — that's the pass being
-written between takes. Loop record captures raw input like a normal take
-and needs the LOOP button on (the status line tells you when it isn't).
+written between takes. Loop record captures raw input like a normal take.
+If the **loop** toggle is off, the status line tells you.
 
 ## Record groups
 
@@ -99,10 +110,8 @@ Select several tracks, then the track **head menu → REC group
 (selection)** joins them (later joins keep order; **Leave group** removes
 just the selected members). One top-bar **REC GROUP** button arms every
 member at once — each with its own ticked input sources — and flips to
-**STOP GROUP** while any member is recording, stopping them together. The
-loop (`l`) selector is LINKED across group members; everything else stays
-per-track. With an empty group the button is greyed and says why on
-hover.
+**STOP GROUP** while any member is recording, stopping them together. With
+an empty group the button is greyed and says why on hover.
 
 ## MIDI takes — MREC
 
@@ -140,6 +149,9 @@ that track; master controls go to the first armed track).
   cut-off material back.
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: per-track `l` replaced by the
+top-bar LOOP REC; COUNT-IN; REC on a multi-selection; take names =
+take_asset_name (src/ui.rs:1943). Same text as docs/USAGE.md "Recording takes".
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719.
 - REC starts the transport: src/ui.rs:21269-21277 ("v169: recording means

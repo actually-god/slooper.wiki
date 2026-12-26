@@ -9,10 +9,10 @@ at the shortest lane height, so nothing folds into a "… more" menu and
 nothing is silently dropped. Top to bottom:
 
 - **Identity row** — the track **name** with its **color chip** (click
-  the name to select the track; **Shift-click** adds it to the
-  selection, a plain click replaces it), **REC/STOP**, the five record
-  **source toggles** `a` `p` `l` `m` `x`, **mute** (`on` ⇄ `mute`), and
-  **solo**. Right-click the name for the **Track color** submenu,
+  the name to select the track, **Ctrl-click** to add or remove one,
+  **Shift-click** for a run, double-click to rename), **REC/STOP**, the four
+  record **source toggles** `a` `p` `m` `x`, **mute** (`on` ⇄ `mute`), and
+  **solo**. Right-click the header for **Rename…**, **Track color**,
   **Track templates…**, and the record-group commands.
 - **vol / gain / pan** — three sliders with editable text and dB
   readouts: **vol** (−∞…+6 dB) and **gain** (a raw trim) both scale the
@@ -20,30 +20,31 @@ nothing is silently dropped. Top to bottom:
   −100…+100 and lands **after** the chain, with a **0** reset. A raw
   MIDI readout shows bound knobs live.
 - **chain row** — the **FX** chip (with a `+N` cap that lists the rest
-  on hover) opens the track's [chain](Effects-and-Plugins).
+  on hover) opens the track's [chain](Effects-and-Plugins); the **fx**
+  button beside it switches the whole chain off and on without losing any
+  settings.
 - **tail row** — the **♪ synth** picker (or **GUI** on a plugin-bound
   track), **Route**, **SC**, and the lane `+`/`−` with an `Nc/NL`
   clips·lanes counter.
 
-The five record **source toggles** decide what the strip's single REC
+The four record **source toggles** decide what the strip's single REC
 button arms (hover any of them for the full contract):
 
 | Toggle | Source |
 | --- | --- |
 | `a` | **audio** take — raw input, becomes an asset + clip at the playhead |
 | `p` | **preview** take — bounces the track's post-effects playback bus |
-| `l` | **loop** record — every pass of the timeline loop commits as its own take |
 | `m` | **MIDI** take — captures every unbound incoming message |
 | `x` | **write automation** — every control moved during the take is captured |
 
-See [Recording](Recording) for how each take lands.
+Loop recording is one top-bar button for all tracks, **LOOP REC**. See
+[Recording](Recording) for how each take lands.
 
 ### Solo
 
-Every track carries a **solo** button (mixer strip, MIX-page column and
-track-head menu). Solo is an **audition**: while *any* track is soloed,
+Every track carries a **solo** button on its mixer strip and column. Solo is an **audition**: while *any* track is soloed,
 the mix plays the **union** of the soloed tracks. Clear them one by one
-or use **Unsolo all** and everything sounds again. The rules that keep
+or use **Unsolo all** in the track-head menu and everything sounds again. The rules that keep
 solo from biting:
 
 - **mute still wins over solo** — a muted track stays muted while it is
@@ -66,8 +67,9 @@ a **bus** — just a track with no clips). Plain-click toggles an entry,
 Shift-click extends a run; entries that would close a loop are disabled
 with a reason. A `None` row (selected exactly while nothing is picked)
 routes the track **nowhere** — silent everywhere routing decides while
-its sidechain sends keep keying — and the strip badge reads `R0`. A
-non-default set wears an `R<n>` badge. The full graph, the pre-chain tap
+its sidechain sends keep keying — and the badge beside **Route** reads
+`None`. Any other non-default set is spelled out there, for example
+`Master, T2`. The full graph, the pre-chain tap
 and the cascade law live on
 [Routing & Sidechain](Routing-and-Sidechain).
 
@@ -75,10 +77,9 @@ and the cascade law live on
 
 The **SC** popup picks which tracks **key this track's chain** (the same
 click-toggle / Shift-click language as Route; a track never keys
-itself). Each routed source row carries its own **receive** level, and a
-small badge tells you how many keys are live (`SC<n>` for track-level
-keys, `SC+` when they are set per-effect). Sidechain-capable effects
-keep a per-effect override on their chain row. Full model:
+itself). Each source row carries its own **receive** level, and the badge
+beside **SC** names the tracks that key this one. An effect with its
+sidechain turned on gets its own list in the same popup. Full model:
 [Routing & Sidechain](Routing-and-Sidechain).
 
 ## Linking and scrolling
@@ -98,27 +99,26 @@ keep a per-effect override on their chain row. Full model:
   the mixer's own view. Wheel gestures — including **shift+wheel** for
   the sideways strip scroll — work in every placement.
 
-## The MIX page (`F9`)
+## Strips or columns (`F9`)
 
-Press **`F9`** (or the grid toolbar's **MIX** toggle) and the center
-area flips to a **full-page console**: one **channel column** per track
-carrying the same controls and the same setters as the dock strips —
-color chip, select, rec, mute, **solo**, vertical **vol** and **gain**
-faders, pan, the **FX** and **♪ synth** chips, and the **Route** /
-**SC** rows. There is deliberately **no master column**: master volume
-and meters live only in MASTER OUT, one place, one set of controls.
+Press **`F9`** (or the grid toolbar's **MIX** toggle) to flip the mixer
+window between **strips** and **columns**: one tall channel per track with
+the same controls and vertical **vol** and **gain** faders. The timeline
+stays where it is. If the mixer is closed, `F9` opens it.
 
-A **scroll:** header button toggles the scroll **mode**: **linked**
-(default — every column or strip moves together) or **per-strip** (only
-the one under the cursor moves). **Shift + wheel** (or the trackpad
-sideways) scrolls across columns when they don't all fit; on a short
-page the plain wheel also scrolls column content. The mixer dock stays
-live beside the page and the grid is untouched underneath. Like the zoom
-keys, `F9` is fixed — it is not a rebindable action slot.
+Docked left or right, the mixer starts as strips; docked top or bottom, as
+columns. It remembers what you last chose for each. There is deliberately
+**no master column**: master volume and meters live only in MASTER OUT.
 
-Preview routes to a **set** of tracks: multi-select (Shift-click the
-headers, or toggle rows in the track-pick menu) and the audition voice
-sounds on every selected track at once — a sidechain source and its
+In column view, the **scroll: linked** / **scroll: per-strip** button picks
+whether every column moves together or only the one under the cursor.
+**Shift + wheel** (or the trackpad sideways) scrolls across columns when they
+don't all fit; in a short window the plain wheel also scrolls column content.
+`F9` always works; a second key can be bound to the same action (**mixer
+layout**) in ☰ settings.
+
+Previews play on every **selected** track: Ctrl- or Shift-click several and
+the audition voice sounds on all of them at once — a sidechain source and its
 target become audible as a pair, ducking and all.
 
 ## MASTER OUT — the master section
@@ -152,7 +152,7 @@ mixer dock deliberately carries **no** master controls. Contents:
   the **frequency** at the cursor and the **current level** (dBFS) at
   that reading, with the **dominant frequency** of the current frame in
   the panel corner.
-- The **pk** button (beside **reset I**) arms **peak hold** — an amber
+- The **keep peaks** checkbox above the spectrum arms **peak hold** — an amber
   trace that keeps the loudest reading at every frequency until you
   toggle it off (which clears it).
 - A **smooth spectrum line** toggle in SETTINGS — plus `points` / `line`
@@ -199,6 +199,9 @@ for the strips' instrument side, and
 [Effects & Plugins](Effects-and-Plugins) for the chain itself.
 
 <!--
+2026-12-26 (t_52d306e8), staging 5b028d32: F9 flips the mixer window only
+(docs/USAGE.md "The mixer layouts"), per-track `l` retired, badges name
+tracks (route_badge / sc_badge), per-effect key lists live in the SC popup.
 Evidence (maintainer-facing; GitHub strips HTML comments from the render).
 Audited against origin/main 1931719 + CHANGELOG [Unreleased] + docs.
 - Strip anatomy / dense layout: src/ui.rs:31657 MIX_STRIP_CONTENT_W=296,
